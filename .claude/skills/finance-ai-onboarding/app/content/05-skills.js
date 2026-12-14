@@ -86,6 +86,46 @@ WORKSHOP.chapter({
       }
     },
     {
+      layout: "filePeek",
+      title: "A skill is a folder",
+      theme: "dark",
+      notes: [
+        "Press → to light up each part of the folder. SKILL.md is the only required file; everything else is optional and only opened when a step needs it.",
+        "Point: the extra files are what make a skill reliable. A threshold in a reference file is applied the same way every time; a script does the arithmetic exactly; a template makes every output look the same.",
+        "VERIFY current skill packaging rules before each delivery."
+      ],
+      data: {
+        eyebrow: "More than SKILL.md",
+        heading: "One folder. <em>Everything the task needs.</em>",
+        file: "flux-commentary/",
+        path: "skills/",
+        lines: [
+          "flux-commentary/",
+          "├── SKILL.md",
+          "│     name, description, steps, style, checks",
+          "│",
+          "├── references/",
+          "│   ├── materiality.md",
+          "│   ├── coa-mapping.xlsx",
+          "│   └── board-pack-tone.md",
+          "│",
+          "├── scripts/",
+          "│   ├── tie_out.py",
+          "│   └── variance_table.py",
+          "│",
+          "└── templates/",
+          "    ├── board-pack-commentary.docx",
+          "    └── example-output.md"
+        ],
+        callouts: [
+          { lines: [2, 3], title: "SKILL.md: required", body: "The procedure. Only its name and description are read until the task comes up." },
+          { lines: [5, 8], title: "References: rules and lookups", body: "Thresholds, mappings and tone guides. Opened only when a step points to them, so they cost nothing until needed." },
+          { lines: [10, 12], title: "Scripts: exact work", body: "Small programs Claude runs for calculations and checks, instead of doing the maths in its head." },
+          { lines: [14, 16], title: "Templates: the output's shape", body: "The Word template and a worked example, so every month's commentary looks the same." }
+        ]
+      }
+    },
+    {
       layout: "processMap",
       title: "How Claude finds a skill",
       theme: "light",

@@ -70,7 +70,7 @@ WORKSHOP.chapter({
           { label: "Knowledge & actions", nodes: [
             { id: "sp", title: "Policies", sub: "SharePoint knowledge", logo: "sharepoint", tags: ["knowledge"] },
             { id: "flow", title: "Approval flow", sub: "Power Automate", logo: "power-automate", tags: ["tools"] },
-            { id: "mcp", title: "MCP tools", sub: "Optional: ERP lookups", icon: "mcp", tags: ["mcp"] }
+            { id: "mcp", title: "MCP tools", sub: "Optional: ERP lookups", icon: "mcp", tags: ["tools"] }
           ] }
         ],
         controls: { label: "Controls", icon: "shield", items: ["Data stays in the tenant", "Admin-approved connectors", "Approvals in Power Automate", "Usage analytics"] },

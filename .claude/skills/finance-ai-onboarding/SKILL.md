@@ -22,15 +22,15 @@ A two-day, in-person programme in the Deloitte workshop style. It is built on th
 | File | Module | Time | Workshop |
 |---|---|---|---|
 | 01-welcome | How AI really works | 75 min | W1 Prompting lab |
-| 02-anatomy | Anatomy of an agent | 30 min | |
-| 03-claude | Claude in depth (incl. Code vs Cowork) | 90 min | W2 Build an artifact |
+| 02-anatomy | Anatomy of an agent (five parts, where each comes from in Claude, architecture diagram) | 45 min | |
+| 03-claude | Claude in depth (Projects, memory, artifacts, Code vs Cowork) | 110 min | W2 Build an artifact |
 | 04-mcp | MCP servers and connectors | 75 min | W3 Connect and query |
-| 05-skills | Skills (ends day 1) | 105 min | W4 Write your own skill |
-| 06-plugins | Plugins (starts day 2) | 40 min | |
-| 07-automation | Scheduled tasks, hooks and subagents | 95 min | W5 Package, schedule and guard |
+| 05-skills | Skills (ends day 1) | 115 min | W4 Write your own skill |
+| 06-plugins | Plugins: commands, subagents and hooks (starts day 2) | 60 min | |
+| 07-automation | Scheduled tasks and automation | 80 min | W5 Package, schedule and guard |
 | 08-microsoft | Microsoft 365 Copilot and Copilot Studio | 60 min | recorded build-along |
 | 09-design | Design, test and control | 3 hours | W6 Capstone |
-| 10-netsuite | NetSuite and the AI Connector (client module, off by default) | 45 min | |
+| 10-netsuite | NetSuite and the AI Connector (client module, off by default) | 60 min | |
 | 11-next-wave | The next wave, and close | 45 min | Showcase |
 
 The outline, open items and materials list are in the Claude Doc "Finance AI onboarding: programme outline".

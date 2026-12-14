@@ -1,13 +1,13 @@
-/* M7 · Scheduled tasks, hooks and subagents (35 min, then W5 Package, schedule and guard)
+/* M7 · Scheduled tasks and automation (20 min, then W5 Package, schedule and guard)
  * Feature availability differs by surface (Cowork, Claude Code, apps). VERIFY before each delivery. */
 WORKSHOP.chapter({
   id: "automation",
-  title: "Scheduled tasks, hooks and subagents",
+  title: "Scheduled tasks and automation",
   short: "Automation",
-  summary: "Work that runs on its own, rules that always apply, and specialists that check each other. <b>W5</b> Package, schedule and guard.",
-  duration: "95 min",
+  summary: "Put the plugin to work: tasks that run on a schedule, with hooks and subagents guarding them. <b>W5</b> Package, schedule and guard.",
+  duration: "80 min",
   lede: "From an assistant you ask, to work that runs on time, inside your controls.",
-  openerNotes: "Three ideas: when work runs (schedules), what must always happen (hooks), and who does what (subagents).",
+  openerNotes: "M6 covered what commands, subagents and hooks are. This module puts them to work: when work runs on its own, what it saves, and W5, where each person builds a plugin, schedules it and guards it with a hook.",
   slides: [
     {
       layout: "timeline",
@@ -40,53 +40,6 @@ WORKSHOP.chapter({
           { title: "The check", body: "Who reviews it, and how you know it ran.", icon: "check" }
         ],
         takeaway: "A schedule makes a skill <strong>dependable</strong>. Test it before you trust it."
-      }
-    },
-    {
-      layout: "sequence",
-      title: "Hooks in action",
-      theme: "dark",
-      notes: [
-        "Press → to play the sequence. Click any message for detail.",
-        "Hooks are rules that run outside the model. The model can't talk its way past them, which is what makes them a control rather than a suggestion.",
-        "Participants won't write hook code: W5 uses fill-in templates."
-      ],
-      data: {
-        eyebrow: "Hooks",
-        heading: "Rules the agent <em>can't talk its way past</em>.",
-        actors: [
-          { id: "you", label: "You", sub: "Preparer", icon: "user" },
-          { id: "claude", label: "Claude", sub: "The agent", logo: "claude" },
-          { id: "hook", label: "Hook", sub: "Your control", icon: "shield" },
-          { id: "erp", label: "ERP", sub: "Ledger", icon: "db" }
-        ],
-        messages: [
-          { from: "you", to: "claude", label: "Post the freight accrual", detail: { title: "The request", body: "Post a $48,200 freight accrual for March." } },
-          { from: "claude", to: "hook", label: "About to call create_journal($48,200)", detail: { title: "Before the action", body: "Every time Claude is about to use a tool, the before-action hook runs first and sees exactly what it's about to do.", raw: "event: PreToolUse\ntool: erp.create_journal\namount: 48200" } },
-          { from: "hook", to: "claude", label: "Blocked: over $10k needs approval", detail: { title: "The hook decides", body: "The rule is simple and fixed: journals over $10,000 need a named approver. The hook blocks the call and says why.", risk: "This runs as code, not as an instruction the model might ignore." } },
-          { from: "claude", to: "you", label: "Needs approval. Request it?", detail: { title: "Back to a person", body: "Claude explains the block and offers to route the journal for approval." } },
-          { from: "you", to: "claude", label: "Approved by F. Ngata", detail: { title: "Approval recorded", body: "The approver is named; the hook now lets the call through." } },
-          { from: "claude", to: "erp", label: "create_journal($48,200)", detail: { title: "The action", body: "The journal is created with the approval reference attached." } },
-          { from: "claude", to: "hook", label: "Done: log it", detail: { title: "After the action", body: "The after-action hook writes the call, the amount, the approver and the result to the audit log.", raw: "event: PostToolUse\ntool: erp.create_journal\nresult: JE-3044\napprover: F. Ngata" } }
-        ]
-      }
-    },
-    {
-      layout: "cards",
-      title: "Subagents",
-      theme: "light",
-      notes: "Subagents map neatly onto segregation of duties. The reviewer has different instructions and sees only the output, not the preparer's reasoning, so it checks with fresh eyes.",
-      data: {
-        eyebrow: "Subagents",
-        heading: "Maker and checker, <em>built in</em>.",
-        columns: 3,
-        build: true,
-        cards: [
-          { icon: "llm", title: "Lead agent", meta: "Coordinates", body: "Takes the request, splits the work and assembles the result." },
-          { icon: "doc", title: "Preparer", meta: "Does the work", body: "Drafts the reconciliation with its own focused instructions." },
-          { icon: "shield", title: "Reviewer", meta: "Checks the work", body: "Re-performs key checks with fresh context and raises points." }
-        ],
-        takeaway: "Separate instructions, separate context: <strong>segregation of duties for agents</strong>."
       }
     },
     {

@@ -1,8 +1,9 @@
 /* Shared model: the anatomy of an agent (from the CFO workshop), with the four platforms participants meet.
  * Used by the explorer (M2), explorerMap (M2, M8) and diagram tag overlays.
+ * Five parts around the model: knowledge, memory, tools (MCP is one way tools arrive), skills and plugins.
  * `terms` are product facts that date quickly. VERIFY against vendor docs before every delivery. */
 WORKSHOP.model("agent", {
-  aria: "A large language model at the centre, surrounded by knowledge, memory, tools, MCP and skills",
+  aria: "A large language model at the centre, surrounded by knowledge, memory, tools, skills and plugins",
   lensLabel: "Platform",
   lenses: [
     { id: "claude", label: "Claude", products: "Chat · Projects · Cowork", logos: ["claude"], blurb: "Anthropic's assistant. You configure it with Projects, connectors, skills and plugins rather than code." },
@@ -27,7 +28,7 @@ WORKSHOP.model("agent", {
     heading: "A loop, not a lookup",
     body: [
       "A chatbot answers once. An agent works in a <strong>loop</strong>: it takes a goal, reasons about the next step, acts with a tool, looks at the result, and goes again until the job is done.",
-      "The model in the middle does the reasoning. The five parts around it decide what it <em>knows</em>, <em>remembers</em>, can <em>do</em>, can <em>connect to</em> and <em>how</em> it does the work."
+      "The model in the middle does the reasoning. The five parts around it decide what it <em>knows</em>, what it <em>remembers</em>, what it can <em>do</em>, <em>how</em> it does the work, and how it is <em>packaged and controlled</em>."
     ],
     showLoop: true
   },
@@ -48,7 +49,7 @@ WORKSHOP.model("agent", {
       analogy: "The filing cabinet and procedures binder on the graduate's desk.",
       example: "Checks the travel policy before approving a claim, and cites the clause it used.",
       demo: { type: "search", scenes: [{ label: "Expense policy", q: "Is a $240 client dinner for 3 within policy?", docs: ["Expense policy", "Delegations", "FAQ"], hit: [0, 1], ans: "Yes. The limit is $90 a head with client attendees; it needs a manager's approval.", cite: "Expense policy §4.2 · Delegations" }] },
-      terms: { claude: "Project knowledge · connected drives", m365: "Microsoft Graph: mail, files, meetings", studio: "Knowledge sources: SharePoint, Dataverse, files", foundry: "Azure AI Search · Foundry IQ" }
+      terms: { claude: "Project instructions and files · uploads · connectors · web search", m365: "Microsoft Graph: mail, files, meetings", studio: "Knowledge sources: SharePoint, Dataverse, files", foundry: "Azure AI Search · Foundry IQ" }
     },
     {
       id: "memory", name: "Memory", numeral: "III", icon: "memory", tagline: "What it remembers",
@@ -56,31 +57,31 @@ WORKSHOP.model("agent", {
       analogy: "The colleague who remembers you always code IT spend to cost centre 4410.",
       example: "Remembers last month's accrual approach and applies it this month without being told.",
       demo: { type: "remember", before: { when: "March close", text: "Accrue contractors from approved timesheets, not POs." }, store: { label: "Memory", chip: "Accrual basis: timesheets" }, after: { when: "April close", q: "Prepare contractor accruals", a: "Using approved <strong>timesheets</strong>, as agreed in March ✓" } },
-      terms: { claude: "Chat history · memory · Project context", m365: "Conversation context · saved memories", studio: "Conversation variables and context", foundry: "Agent Service threads and memory" }
+      terms: { claude: "The conversation · account memory · Project memory", m365: "Conversation context · saved memories", studio: "Conversation variables and context", foundry: "Agent Service threads and memory" }
     },
     {
       id: "tools", name: "Tools", numeral: "IV", icon: "tools", tagline: "What it can do",
-      definition: "Actions the agent can take: look up a PO, draft a journal, send an email, run a calculation. The model chooses the tool; the tool does the work, within the permissions you give it.",
-      analogy: "The graduate's system logins, with sensible access limits.",
-      example: "Calls get_purchase_order(\"PO-10482\"), then drafts the bill for a person to approve.",
-      demo: { type: "calls", scenes: [{ label: "AP", lines: [{ dir: "out", text: "get_purchase_order(\"PO-10482\")", k: "tool" }, { dir: "in", text: "Hollis Ltd · $12,400 · 20 units", ok: true }, { dir: "out", text: "draft_vendor_bill(po=\"PO-10482\")", k: "tool" }, { dir: "in", text: "Draft bill VB-2291 · awaiting approval", badge: "draft" }] }] },
-      terms: { claude: "Connectors and built-in tools (search, code, files)", m365: "Built-in actions and agents", studio: "Actions: connectors, agent flows, MCP tools", foundry: "Functions, OpenAPI and MCP tools" }
+      definition: "Actions the agent can take: search the web, run a calculation, create a file, look up a PO, draft a journal. Some tools are built in; others arrive through connectors. MCP, the Model Context Protocol, is the open standard most connectors use: build one once and any MCP-compatible agent can use it.",
+      analogy: "The graduate's system logins, with sensible access limits. MCP is the universal adapter that lets one login work in every office.",
+      example: "Runs a calculation with the built-in code tool, then calls get_purchase_order through the ERP's MCP connector and drafts the bill for a person to approve.",
+      demo: { type: "calls", scenes: [{ label: "AP", lines: [{ dir: "out", text: "erp.get_purchase_order(\"PO-10482\")  · via MCP", k: "tool" }, { dir: "in", text: "Hollis Ltd · $12,400 · 20 units", ok: true }, { dir: "out", text: "code.run(\"12400 / 20 * 18\")  · built in", k: "tool" }, { dir: "in", text: "$11,160 for 18 units received", ok: true }, { dir: "out", text: "erp.draft_vendor_bill(po=\"PO-10482\")  · via MCP", k: "tool" }, { dir: "in", text: "Draft bill VB-2291 · awaiting approval", badge: "draft" }] }] },
+      terms: { claude: "Built-in tools (search, code, files) and connectors over MCP", m365: "Built-in actions, agents and connectors (including MCP)", studio: "Actions: connectors, agent flows and MCP tools", foundry: "Functions, OpenAPI and MCP tools" }
     },
     {
-      id: "mcp", name: "MCP", numeral: "V", icon: "mcp", tagline: "How it plugs in",
-      definition: "The Model Context Protocol is an open standard for connecting agents to systems, like USB-C for AI. Build a connector once and any MCP-compatible agent can use it.",
-      analogy: "A universal power adapter: one plug that fits every socket.",
-      example: "One NetSuite MCP server, used by Claude today and by a Copilot Studio agent tomorrow, with no rebuild.",
-      demo: { type: "hub", center: "MCP", centerSub: "one standard", systems: ["NetSuite", "SharePoint", "Xero", "Snowflake"], icon: "mcp", caption: "Any agent ↔ any system" },
-      terms: { claude: "MCP connectors (directory and custom)", m365: "MCP via agents and connectors", studio: "MCP server tools", foundry: "MCP tools in Agent Service" }
-    },
-    {
-      id: "skills", name: "Skills", numeral: "VI", icon: "skills", tagline: "How it does the job",
-      definition: "Packaged know-how: the steps, rules and templates for a specific task, loaded only when relevant. Skills turn “be helpful” into “do it the way our finance team does it”.",
+      id: "skills", name: "Skills", numeral: "V", icon: "skills", tagline: "How it does the job",
+      definition: "Packaged know-how for a specific task, loaded only when relevant. A skill is a folder: SKILL.md holds the steps and rules, and it can also carry reference files, scripts and templates. Skills turn “be helpful” into “do it the way our finance team does it”.",
       analogy: "The desk procedures manual for accounts payable.",
       example: "A flux-commentary skill: pull the TB, apply materiality, explain each variance, format for the board pack.",
-      demo: { type: "checklist", file: "flux-commentary/SKILL.md", badge: "skill", meta: "trigger: variance commentary<br>materiality: $50k or 10%", steps: ["Pull current and prior TB", "Apply materiality thresholds", "Explain each material movement", "Format in house style"] },
-      terms: { claude: "Skills (SKILL.md) and plugins", m365: "Agent instructions", studio: "Instructions, topics and agent flows", foundry: "Instructions, workflows and code" }
+      demo: { type: "checklist", file: "flux-commentary/", badge: "skill", meta: "SKILL.md · references/materiality.md<br>scripts/tie_out.py · templates/board-pack.docx", steps: ["Pull current and prior TB", "Apply materiality from the reference file", "Explain each material movement", "Tie out with the script, format with the template"] },
+      terms: { claude: "Skills: SKILL.md plus references, scripts and templates", m365: "Agent instructions", studio: "Instructions, topics and agent flows", foundry: "Instructions, workflows and code" }
+    },
+    {
+      id: "plugins", name: "Plugins", numeral: "VI", icon: "app", tagline: "How it's packaged and controlled",
+      definition: "A plugin bundles everything an agent needs for a job into one install: skills, connectors, commands people type, subagents that specialise, and hooks that enforce rules automatically. It's how one person's setup becomes the whole team's.",
+      analogy: "The month-end pack a new starter is handed: procedures, system access, checklists and the controls they must follow, all in one.",
+      example: "A month-end close plugin: the flux and accruals skills, ERP and document connectors, a /close-pack command, a reviewer subagent, and a hook that blocks journals over $10k without approval.",
+      demo: { type: "hub", center: "Plugin", centerSub: "one install", systems: ["Skills", "Connectors", "Commands", "Subagents", "Hooks"], icon: "app", caption: "Everything for the job, installed together" },
+      terms: { claude: "Plugins: skills, connectors, commands, subagents and hooks", m365: "Agents published to the agent store", studio: "Solutions: agents, topics, flows and connections packaged together", foundry: "Agent templates and deployments" }
     }
   ]
 });

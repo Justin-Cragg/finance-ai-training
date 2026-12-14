@@ -22,7 +22,7 @@
   function nodeHtml(n, legend) {
     const tags = tagsOf(n);
     const first = legend.find((l) => l.id === tags[0]);
-    return `<div class="anode" data-id="${esc(n.id)}" data-tags="${esc(tags.join(" "))}" ${first ? `style="--pc:var(--tag-${first.c})"` : ""}>
+    return `<div class="anode${n.detail ? " has-detail" : ""}" data-id="${esc(n.id)}" data-tags="${esc(tags.join(" "))}" ${first ? `style="--pc:var(--tag-${first.c})"` : ""}>
       <span class="anode__ico">${n.logo ? W.logo(n.logo) : W.icon(n.icon || "spark")}</span>
       <span class="anode__txt"><b>${esc(n.title)}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ""}</span>
       ${tags.length ? `<span class="anode__tags">${tags.map((id) => {
@@ -62,6 +62,7 @@
           ${(d.flow || []).length ? `<aside class="arch__flow scrollable">
             <p class="micro muted rv">${esc(d.walkLabel || "Walk-through · press →")}</p>
             <ol>${d.flow.map((f, i) => `<li data-i="${i + 1}" class="rv"><span class="fl__n">${i + 1}</span><span>${rich(f.label)}</span></li>`).join("")}</ol>
+            <div class="arch__info" hidden></div>
           </aside>` : ""}
         </div>
         ${legend.length ? `<div class="arch__legend">${legend.map((l) => `<span class="ptag" style="--pc:var(--tag-${l.c})">${esc(l.label)}</span>`).join("")}</div>` : ""}
@@ -174,6 +175,24 @@
       };
       if (btn) btn.addEventListener("click", toggleTags);
       steps.forEach((s) => s.addEventListener("click", () => W.deck.setBuild(+s.dataset.i)));
+      // Node detail: click a node that has `detail` to read what it is, in the walk-through panel
+      const info = el.querySelector(".arch__info");
+      const allNodes = (d.lanes || []).flatMap((l) => l.nodes || []);
+      const closeInfo = () => { if (info) { info.hidden = true; Object.values(nodes).forEach((n) => n.classList.remove("is-sel")); } };
+      if (info) Object.entries(nodes).forEach(([id, n]) => {
+        const def = allNodes.find((x) => x.id === id);
+        if (!def || !def.detail) return;
+        n.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (n.classList.contains("is-sel")) return closeInfo();
+          const x = def.detail;
+          info.innerHTML = `<button class="arch__infox" aria-label="Close">×</button><p class="micro">${esc(x.kicker || def.sub || "")}</p><h4>${esc(def.title)}</h4>${x.body ? `<p>${rich(x.body)}</p>` : ""}${(x.points || []).length ? `<ul>${x.points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}${x.risk ? `<p class="arch__risk">${rich(x.risk)}</p>` : ""}`;
+          info.hidden = false;
+          info.querySelector(".arch__infox").onclick = (ev) => { ev.stopPropagation(); closeInfo(); };
+          Object.values(nodes).forEach((m) => m.classList.toggle("is-sel", m === n));
+          if (!W.reducedMotion()) g.fromTo(info, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", clearProps: "opacity,transform" });
+        });
+      });
       window.addEventListener("keydown", (e) => {
         if ((e.key === "t" || e.key === "T" || e.key === "a" || e.key === "A") && el.classList.contains("is-active") && !e.metaKey && !e.ctrlKey) toggleTags();
       });
@@ -183,7 +202,8 @@
         onEnter(b) { render(b, false); },
         onBuild(b, prev) { render(b, b > prev); },
         onResize(b) { render(b, false); },
-        onLeave() { if (tl) tl.kill(); }
+        onLeave() { if (tl) tl.kill(); closeInfo(); },
+        onEscape() { if (info && !info.hidden) { closeInfo(); return true; } return false; }
       };
     }
   };

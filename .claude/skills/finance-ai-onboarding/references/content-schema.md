@@ -131,7 +131,8 @@ The demo box is only 128px tall on a 1366×768 laptop, so keep demo text short. 
 
 - Each node needs `id` and `title`. The rest are optional: `sub`, `logo` (a key from the logo registry) or `icon`, and `tags`. Every id used in `flow[].path` must exist; the console warns about typos.
 - **Path:** each → press animates one step along its `path`, a chain of node ids. A path can go out and back, for example `["a", "b", "a", "c"]`.
-- **Lanes:** 2–4 nodes per lane read best, with up to 4 lanes. Keep `sub` to around 5 words.
+- **Node detail:** add `detail: { kicker, body, points: [], risk }` to a node and clicking it shows an info card over the walk-through list. Esc, the close button or leaving the slide hides it. Use this for architecture diagrams where people need to know what each box is.
+- **Lanes:** 2–4 nodes per lane read best, with up to 5 lanes. Keep `sub` to around 5 words.
 - **Tags overlay:** press **T** (or **A**). Tag colours follow the order of the legend; there are 6 colours in `css/diagram.css`.
 - **No `flow`:** the slide becomes a static diagram at full width.
 

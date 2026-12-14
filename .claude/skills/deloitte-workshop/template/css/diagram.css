@@ -67,7 +67,7 @@
 .arch__flow ol { display: grid; gap: 4px; margin-top: 10px; }
 .arch__flow li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; font-size: var(--fs-small); color: var(--fg-3); cursor: pointer; transition: color .4s, background .4s; line-height: 1.4; }
 .arch__flow li:hover { color: var(--fg-2); }
-.fl__n { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong); font-size: .7rem; display: grid; place-items: center; transition: all .4s; }
+.fl__n { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong); font-size: .7rem; display: grid; place-items: center; transition: background-color .4s, border-color .4s, color .4s; }
 .arch__flow li.is-done { color: var(--fg-2); }
 .arch__flow li.is-done .fl__n { border-color: var(--d-green); color: var(--d-green); }
 .arch__flow li.is-cur { color: var(--fg); background: rgba(134,188,37,.1); }
@@ -87,3 +87,18 @@
 }
 
 
+
+/* Node detail (nodes with `detail`) */
+.anode.has-detail { cursor: pointer; }
+.anode.has-detail:hover { border-color: var(--line-strong); }
+.anode.is-sel { box-shadow: 0 0 0 2px var(--d-green); }
+.arch__flow { position: relative; }
+.arch__info { position: absolute; left: 0; right: 0; top: 26px; z-index: 2; box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); padding: 16px 18px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--d-green) 45%, transparent); background: color-mix(in srgb, var(--d-green) 8%, var(--bg)); display: grid; gap: 8px; font-size: var(--fs-small); color: var(--fg-2); }
+.arch__info[hidden] { display: none; }
+.arch__info .micro { color: var(--accent-text); letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.arch__info h4 { font-size: 1.05rem; font-weight: 600; color: var(--fg); }
+.arch__info ul { display: grid; gap: 4px; }
+.arch__info li { padding-left: 14px; position: relative; }
+.arch__info li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--d-green); }
+.arch__risk { color: var(--fg); border-top: 1px solid var(--line); padding-top: 8px; }
+.arch__infox { position: absolute; top: 8px; right: 10px; font-size: 1.2rem; color: var(--fg-3); cursor: pointer; }

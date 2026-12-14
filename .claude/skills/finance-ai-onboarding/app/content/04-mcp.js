@@ -115,7 +115,7 @@ WORKSHOP.chapter({
             { id: "kb", title: "AP policy", sub: "Project knowledge", icon: "knowledge", tags: ["knowledge"] }
           ] },
           { label: "Connection", nodes: [
-            { id: "conn", title: "NetSuite AI Connector", sub: "MCP · OAuth 2.0", icon: "mcp", tags: ["mcp", "tools"] }
+            { id: "conn", title: "NetSuite AI Connector", sub: "MCP · OAuth 2.0", icon: "mcp", tags: ["tools"] }
           ] },
           { label: "Systems", nodes: [
             { id: "ns", title: "NetSuite", sub: "Role: AI AP read-only", icon: "db" }
