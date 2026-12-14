@@ -1,0 +1,93 @@
+/* Brand tokens: taken from deloitte.com stylesheet values */
+@font-face { font-family: "Open Sans"; font-weight: 300; font-style: normal; font-display: swap; src: url(../vendor/fonts/open-sans-300.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 300; font-style: italic; font-display: swap; src: url(../vendor/fonts/open-sans-300-italic.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(../vendor/fonts/open-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(../vendor/fonts/open-sans-600.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url(../vendor/fonts/open-sans-700.woff2) format("woff2"); }
+@font-face { font-family: "STIX Two Text"; font-weight: 400; font-style: normal; font-display: swap; src: url(../vendor/fonts/stix-400.woff2) format("woff2"); }
+@font-face { font-family: "STIX Two Text"; font-weight: 500; font-style: normal; font-display: swap; src: url(../vendor/fonts/stix-500.woff2) format("woff2"); }
+@font-face { font-family: "STIX Two Text"; font-weight: 400; font-style: italic; font-display: swap; src: url(../vendor/fonts/stix-400-italic.woff2) format("woff2"); }
+
+/* Sizing unit. Outside the slide canvas (presenter overlays) 1 unit = 1% of the window.
+   Inside .canvas it is fixed to 1% of a 1920x1080 slide, and the whole canvas is scaled
+   to fit the screen (js/deck.js -> fit()), so slides look identical on any display. */
+:root { --vw: 1vw; --vh: 1vh; }
+.canvas { --vw: 19.2px; --vh: 10.8px; }
+@media (max-width: 900px) { .canvas { --vw: 1vw; --vh: 1vh; } }
+
+/* Type + layout tokens are declared on both, so each resolves against its own unit. */
+:root, .canvas {
+  /* Type */
+  --font-sans: "Open Sans", Aptos, Helvetica, Arial, sans-serif;
+  --font-serif: "STIX Two Text", Georgia, serif;
+  --fs-mega: clamp(3rem, calc(7.4 * var(--vw)), 8.5rem);
+  --fs-h1: clamp(2.4rem, calc(5 * var(--vw)), 5.4rem);
+  --fs-h2: clamp(1.9rem, calc(3.4 * var(--vw)), 3.6rem);
+  --fs-h3: clamp(1.25rem, calc(1.8 * var(--vw)), 1.9rem);
+  --fs-lede: clamp(1.05rem, calc(1.35 * var(--vw)), 1.5rem);
+  --fs-body: clamp(0.95rem, calc(1.02 * var(--vw)), 1.12rem);
+  --fs-small: clamp(0.78rem, calc(0.82 * var(--vw)), 0.92rem);
+  --fs-micro: clamp(0.66rem, calc(0.7 * var(--vw)), 0.78rem);
+
+  /* Layout */
+  --topbar-h: 64px;
+  --rail-h: 58px;
+  --gutter: clamp(16px, calc(5 * var(--vw)), 104px);
+  --radius: 14px;
+  --radius-sm: 8px;
+
+}
+
+:root {
+  /* Deloitte core palette */
+  --d-green: #86BC25;         /* Deloitte Green: accents, the "dot" */
+  --d-green-a11y: #26890D;    /* accessible green for text on white */
+  --d-green-dark: #046A38;
+  --d-green-mid: #43B02A;
+  --d-green-tint: #DDEFE8;
+  --d-teal: #0D8390;
+  --d-teal-bright: #00ABAB;
+  --d-blue: #007CB0;
+  --d-blue-bright: #00A3E0;
+  --d-blue-tint: #A0DCFF;
+  --d-black: #000000;
+  --d-white: #FFFFFF;
+  --d-grey-9: #53565A;
+  --d-grey-7: #75787B;
+  --d-grey-5: #97999B;
+  --d-grey-3: #D0D0CE;
+  --d-grey-1: #E7E9E8;
+  --d-grey-0: #F8F8F8;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Slide themes. Every slide carries one; the chrome follows the active slide. */
+.theme-dark {
+  --bg: #000;
+  --bg-raise: #0d0f0e;
+  --bg-card: rgba(255, 255, 255, 0.045);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.32);
+  --fg: #fff;
+  --fg-2: rgba(255, 255, 255, 0.74);
+  --fg-3: rgba(255, 255, 255, 0.5);
+  --accent: var(--d-green);
+  --accent-text: var(--d-green);
+  --mono-filter: brightness(0) invert(1);
+}
+.theme-light {
+  --bg: #fff;
+  --bg-raise: var(--d-grey-0);
+  --bg-card: var(--d-grey-0);
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.28);
+  --fg: #000;
+  --fg-2: var(--d-grey-9);
+  --fg-3: var(--d-grey-7);
+  --accent: var(--d-green);
+  --accent-text: var(--d-green-a11y);
+  --mono-filter: brightness(0);
+}
