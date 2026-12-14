@@ -40,9 +40,11 @@ Use this guide when you plan and write a workshop. The engine already handles th
 | Show who talks to whom, message by message (an API call, an approval) | `sequence` |
 | Show something made of layers people can zoom into | `layerZoom` |
 | Replay a conversation and what it does to context or an artifact | `chatReplay` |
+| Show how to recover a conversation (retry, edit, branch) | `chatBranches` |
+| Show a weak and a strong version side by side, part by part | `briefCompare` |
 | Explain a file line by line (a SKILL.md, a config) | `filePeek` |
 | Run a hands-on exercise with a timer | `exercise` |
-| Check understanding with a quick quiz | `check` |
+| Check understanding with a quick quiz | `check` (`oneAtATime` for scenario questions) |
 | Close | `cards` ("questions for Monday") → `closing` |
 
 ## Story arc

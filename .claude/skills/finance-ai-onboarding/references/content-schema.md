@@ -137,7 +137,7 @@ The demo box is only 128px tall on a 1366×768 laptop, so keep demo text short. 
 
 ## Interactive layouts (`js/interactive.js`)
 
-All eight take the usual `eyebrow`, `heading` and `lede`. Most open a **detail panel** on click. A detail object is `{ kicker, title, meta: [[label, value]], body, points: [], risk, code }`; every field is optional. Esc closes the panel.
+All ten take the usual `eyebrow`, `heading` and `lede`. Most open a **detail panel** on click. A detail object is `{ kicker, title, meta: [[label, value]], body, points: [], risk, code }`; every field is optional. Esc closes the panel.
 
 ### `processMap`: a process the camera walks along
 
@@ -212,6 +212,36 @@ data: {
 ```
 
 - One message per → press. A `context` side fills a meter from each message's `tokens`; an `artifact` side shows each block once the replay reaches message number `at`.
+- Add `usage: { title, unit, lastLabel }` to a `context` side to show what each step costs: every `tool` and `assistant` message counts as one model call that re-reads the whole window so far (`base` plus every earlier message), drawn as a growing bar. `lastLabel` takes `{n}` for the latest call's tokens.
+
+### `chatBranches`: ways to recover a conversation
+
+```js
+data: {
+  window: "Claude · March commentary", startLabel: "A weak first answer",
+  messages: [ { role: "user", text: "…" }, { role: "assistant", text: "…", tag: "Vague" } ],   // starting state
+  options: [ { label: "Edit your message", title: "Edit your message", icon: "doc", tone: "avoid" /* optional, amber */,
+               body: "…", effect: "…",
+               messages: [ { role: "user", text: "…", ver: "2 / 2", edited: true, hot: true },
+                           { role: "assistant", text: "…", out: true, tag: "Old branch" } ] } ],
+  takeaway: "…"
+}
+```
+
+- Build 0 shows `messages`; each → press (or a click on a card) shows that option's conversation in the window. `ver` draws the version arrows, `edited` a pencil, `out` strikes a message through as no longer in context, `hot` outlines it, and `tag` adds a small label. 3–4 options fit.
+
+### `briefCompare`: a weak prompt next to a strong one
+
+```js
+data: {
+  weak:   { label: "Poor brief", prompt: "…", output: "…", verdict: "…" },
+  strong: { label: "Strong brief", segments: [ { part: "role", text: "…" } ], outputList: ["…"], verdict: "…" },
+  parts:  [ { id: "role", label: "Role", why: "…" } ],
+  partsHint: "Press → to see what each part changed."
+}
+```
+
+- → shows the weak column, then the strong one, then lights up each part's segment in turn with its `why`. Either column takes `prompt` or `segments`, and `output` (a paragraph) and/or `outputList` (bullets).
 
 ### `filePeek`: a file explained line by line
 
@@ -237,10 +267,11 @@ data: { format: "Pairs", minutes: 30, output: "best prompt per task",
 ### `check`: a quick knowledge check
 
 ```js
-data: { columns: 3, questions: [ { q: "…", options: ["…", "…", "…"], answer: 1, why: "…" } ] }   // answer is 0-based
+data: { columns: 3, oneAtATime: false, questions: [ { q: "…", options: ["…", "…", "…"], answer: 1, why: "…" } ] }   // answer is 0-based
 ```
 
 - Each → press reveals the next answer and its `why`. Clicking an option reveals that question.
+- `oneAtATime: true` shows one large question at a time, for longer scenario questions with four options: → reveals the answer, the next → moves on, and numbered dots jump between questions.
 
 ## Config (`config.js`)
 

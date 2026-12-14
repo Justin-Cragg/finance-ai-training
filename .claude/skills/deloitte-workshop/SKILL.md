@@ -10,7 +10,7 @@ This kit is a reusable engine plus a design system for interactive workshop deck
 - **Motion:** word-mask headline reveals, chapter zoom-and-blur transitions, ghosted build steps, and blueprint-style interactive diagrams.
 - **Presenting:** a clicker-friendly deck with speaker notes, an overview and deep links.
 - **Scaling:** every slide is laid out on a fixed 1920×1080 canvas that scales to fit any screen, so a deck that fits once fits everywhere.
-- **Interactive layouts:** a zoomable process map, drill-down charts, message sequences, zoomable layers, chat replays, file walkthroughs, timed exercises and knowledge checks (gallery chapter 4).
+- **Interactive layouts:** a zoomable process map, drill-down charts, message sequences, zoomable layers, chat replays, conversation branches, brief comparisons, file walkthroughs, timed exercises and knowledge checks (gallery chapter 4).
 
 A workshop is a folder you **copy from `template/`**. Its content is plain data in `config.js` and `content/*.js`, so you write content, not code.
 

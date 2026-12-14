@@ -57,7 +57,7 @@ WORKSHOP.chapter({
       layout: "statement",
       title: "The core skill",
       theme: "dark",
-      notes: "Land the idea that audit and BA skills transfer directly: scoping, evidence, documenting a process, testing it. That is what building agents is.",
+      notes: "Land the idea that finance and operations skills transfer directly: scoping, evidence, documenting a process, testing it. That is what building agents is.",
       data: {
         eyebrow: "The big idea",
         text: "You don't need to code to build with AI. You need to <em>describe the work precisely</em>.",
@@ -66,12 +66,14 @@ WORKSHOP.chapter({
     },
     {
       layout: "chatReplay",
-      title: "What the model sees",
+      title: "What the model sees, and what it costs",
       theme: "dark",
       notes: [
-        "Press → to replay the conversation one message at a time. Watch the context window on the right fill up.",
-        "Point: the model sees the whole conversation, every file and every tool result, every time. It has no other memory. When the window fills, older detail falls away.",
-        "Numbers are illustrative. VERIFY the current context window size for the plan participants will use."
+        "Press → to replay the conversation one message at a time. Watch two things on the right: the context window filling, and the usage bars growing.",
+        "Point 1: the model has no memory between calls. Every time it takes a step or answers, it re-reads the whole conversation so far: every file, every tool result, every message.",
+        "Point 2: that is what you pay for, in money on the API or in usage limits on a plan. Message 4 is eight words, yet answering it re-read about 51,000 tokens. By the April request, each step re-reads more than 100,000.",
+        "Point 3: April is a new task in an old chat. Everything about March is carried along and paid for again on every step. New task, new chat. Standing context (the entity, year end, house style) goes in a Project, not pasted into every chat.",
+        "Numbers are illustrative. Prompt caching reduces the cost of re-reading on some plans and the API, but the window still fills. VERIFY the current context window size and usage rules for the plan participants will use."
       ],
       data: {
         eyebrow: "Under the hood",
@@ -82,17 +84,20 @@ WORKSHOP.chapter({
           { role: "tool", tool: "Read file", text: "TB_Mar.xlsx · 1,240 rows", result: "added to context", tokens: 26000 },
           { role: "assistant", text: "Revenue is up 12% on last March, driven by the Hollis contract. Freight costs rose 31%, mainly fuel surcharges. Should I apply your usual $50k materiality?", tokens: 900 },
           { role: "user", text: "Yes, and use the board pack's tone.", tokens: 40 },
-          { role: "assistant", text: "Done. Seven lines are above materiality. Draft commentary follows in the board-pack format…", tokens: 3200 }
+          { role: "assistant", text: "Done. Seven lines are above materiality. Draft commentary follows in the board-pack format…", tokens: 3200 },
+          { role: "user", text: "Great. Now do April as well.", tokens: 30 },
+          { role: "tool", tool: "Read file", text: "TB_Apr.xlsx · 1,252 rows", result: "added to context", tokens: 26400 },
+          { role: "assistant", text: "April commentary follows. Freight is up again, though less than March…", tokens: 3300 }
         ],
         side: {
           type: "context",
           title: "Context window",
           max: 200000,
           base: 6000,
+          usage: { title: "Usage so far", unit: "tokens processed", lastLabel: "This step re-read {n} tokens" },
           notes: [
-            "Instructions, files, tool results and every message all count.",
-            "Bigger isn't free: more context means slower, costlier answers.",
-            "Start a fresh chat for a new task. Put standing context in a Project."
+            "Every step re-reads the whole window. Long chats cost more on every turn.",
+            "New task, new chat. Put standing context in a Project."
           ]
         }
       }
@@ -114,6 +119,81 @@ WORKSHOP.chapter({
       }
     },
     {
+      layout: "chatBranches",
+      title: "When a prompt goes wrong",
+      theme: "dark",
+      notes: [
+        "Press → to step through four ways to respond to a weak answer, or click any card. The window on the left shows what the conversation, and so the context, looks like after each one.",
+        "1, pile on corrections: the most common habit. Every correction and every bad draft stays in the window. You pay to re-read them on every step, and the model keeps being pulled towards the first framing.",
+        "2, retry: Claude answers the same prompt again. Fine when the answer was a wobble. Useless when the prompt was the problem, because you get a different version of the same vague answer.",
+        "3, edit your message: change the prompt and resend it. The weak answer drops out of the context, and the arrows let you switch back to the earlier version. This is the habit to build.",
+        "4, branch from a good point: edit an earlier message, and the conversation continues from there on a new branch. Use it when a long chat went fine for a while and then took a wrong turn.",
+        "For awareness: in Claude Code, Esc twice (or /rewind) rolls the conversation back to an earlier prompt, and /branch tries a different direction while keeping the original.",
+        "VERIFY the retry, edit and version-arrow controls in the current Claude apps before each delivery."
+      ],
+      data: {
+        eyebrow: "Getting it right",
+        heading: "Fix the prompt, <em>not the answer</em>.",
+        window: "Claude · March commentary",
+        startLabel: "A weak first answer",
+        messages: [
+          { role: "user", text: "Write up the variances for March." },
+          { role: "assistant", text: "Overall, March was a positive month. Revenue increased compared with the prior period and some expense lines changed. Margins remained broadly stable…", tag: "Vague: no figures, no drivers" }
+        ],
+        options: [
+          {
+            label: "Piling on corrections", tone: "avoid", icon: "spark",
+            title: "Pile on corrections",
+            body: "Reply “no, more detail”, then “compare to last March”, then “only big lines”…",
+            effect: "Every bad draft stays in the window. You pay to re-read it all, and it keeps steering.",
+            messages: [
+              { role: "user", text: "Write up the variances for March." },
+              { role: "assistant", text: "Overall, March was a positive month. Revenue increased…", tag: "Still in context" },
+              { role: "user", text: "No, more detail please." },
+              { role: "assistant", text: "Certainly. In more detail, revenue increased by a moderate amount…", tag: "Still in context" },
+              { role: "user", text: "Compare to last March, not February. Only big lines." },
+              { role: "assistant", text: "Compared with last March, revenue increased by 12%…", tag: "Four drafts in, still guessing the format" }
+            ]
+          },
+          {
+            label: "Retry", icon: "arrow",
+            title: "Retry",
+            body: "Ask for a new answer to the same prompt.",
+            effect: "Good for a one-off wobble. A vague prompt just gets a different vague answer.",
+            messages: [
+              { role: "user", text: "Write up the variances for March." },
+              { role: "assistant", text: "March results were mixed. Revenue was up on February, while several cost lines moved…", ver: "2 / 2", hot: true }
+            ]
+          },
+          {
+            label: "Edit your message", icon: "doc",
+            title: "Edit your message",
+            body: "Improve the prompt and resend it.",
+            effect: "The weak answer leaves the context. The arrows let you go back to the earlier version.",
+            messages: [
+              { role: "user", text: "Draft March variance commentary for the Kōwhai board pack. Compare with last March. Lines over $50k only, one sentence each with the driver. Flag anything you can't explain.", ver: "2 / 2", edited: true, hot: true },
+              { role: "assistant", text: "Revenue +$520k (12%): Hollis contract from January. Freight +$148k (31%): fuel surcharges. Consulting +$62k: no driver found in the GL, please confirm.", hot: true }
+            ]
+          },
+          {
+            label: "Branch from a good point", icon: "flow",
+            title: "Branch from a good point",
+            body: "Edit an earlier message to carry on from there.",
+            effect: "Everything after that point stays on the old branch, out of the context.",
+            messages: [
+              { role: "user", text: "Draft March variance commentary for the board pack…" },
+              { role: "assistant", text: "Revenue +$520k (12%): Hollis contract… (good draft)" },
+              { role: "user", text: "Try it against budget instead.", out: true, tag: "Old branch" },
+              { role: "assistant", text: "Against budget, revenue is…", out: true, tag: "Old branch" },
+              { role: "user", text: "Keep last March as the comparison and cut it to five lines for the CFO.", ver: "2 / 2", edited: true, hot: true },
+              { role: "assistant", text: "Five lines, against last March: Revenue +$520k (12%), Hollis contract…", hot: true }
+            ]
+          }
+        ],
+        takeaway: "If the answer is wrong, the brief usually is. <strong>Edit the prompt</strong>; don't argue with the answer."
+      }
+    },
+    {
       layout: "steps",
       title: "Anatomy of a good prompt",
       theme: "dark",
@@ -130,6 +210,49 @@ WORKSHOP.chapter({
           { title: "Checks", body: "Ask it to flag doubts and show workings.", icon: "check" }
         ],
         takeaway: "Most poor answers come from a <strong>poor brief</strong>, not a poor model."
+      }
+    },
+    {
+      layout: "briefCompare",
+      title: "Poor brief, strong brief",
+      theme: "light",
+      notes: [
+        "Press → to show the poor brief and its answer, then the strong brief and its answer, then each part of the strong brief in turn. You can also click the parts.",
+        "Ask the room before revealing the right-hand side: what would you need to know to do this well if you were new to the team? Their answers are the six parts.",
+        "Point: the strong brief is longer, but it's one message. The poor brief usually costs three or four rounds of corrections, which take longer and cost more (see the context slide).",
+        "The outputs are illustrative."
+      ],
+      data: {
+        eyebrow: "Briefing in practice",
+        heading: "Same task. <em>Different brief.</em>",
+        weak: {
+          label: "Poor brief",
+          prompt: "Can you do the variance commentary for March?",
+          output: "Revenue increased compared with the prior period, mainly due to higher sales. Expenses also increased, reflecting general cost pressures. Overall the result was favourable and the business remains in a strong position.",
+          verdict: "Plausible, generic and unusable: no figures, no drivers, no idea which comparison or audience."
+        },
+        strong: {
+          label: "Strong brief",
+          segments: [
+            { part: "role", text: "You're a management accountant preparing the monthly board pack." },
+            { part: "context", text: "Kōwhai is a NZ manufacturer; attached are the March TB and last March's pack." },
+            { part: "task", text: "Draft variance commentary for March against last March," },
+            { part: "format", text: "lines over $50k only, one sentence each with the amount, % and driver, in a table." },
+            { part: "examples", text: "Match the tone of last year's commentary." },
+            { part: "checks", text: "Don't guess a driver: flag any you can't find in the GL, and check totals tie to the TB." }
+          ],
+          outputList: ["<b>Revenue +$520k (12%)</b>: Hollis contract, started January.", "<b>Freight +$148k (31%)</b>: fuel surcharges across all carriers.", "<b>Wages +$96k (8%)</b>: two new production roles from February.", "<b>Consulting +$62k</b>: no driver found in the GL. Please confirm."],
+          verdict: "Usable as a first draft: figures tie, drivers sourced, and the one gap is flagged, not invented."
+        },
+        parts: [
+          { id: "role", label: "Role", why: "Sets the standard and vocabulary: a management accountant writes for a board, not a textbook." },
+          { id: "context", label: "Context", why: "The model can only use what it's given. Without the TB and last year's pack, figures and tone are guesses." },
+          { id: "task", label: "Task", why: "Names the comparison. “Variances” alone could mean budget, last month or last year." },
+          { id: "format", label: "Format", why: "A threshold and a shape: you get a table you can paste, not three paragraphs to rework." },
+          { id: "examples", label: "Examples", why: "Pointing to a good example is faster and more precise than describing a style." },
+          { id: "checks", label: "Checks", why: "Gives it permission to say “I don't know”. That's what turns a made-up driver into a flagged one." }
+        ],
+        partsHint: "Press → to see what each part of the strong brief changed."
       }
     },
     {
@@ -161,14 +284,46 @@ WORKSHOP.chapter({
       layout: "check",
       title: "Knowledge check",
       theme: "dark",
-      notes: "Press → to reveal each answer, or let the room vote and click their choice.",
+      notes: [
+        "One scenario at a time. Read it out, give the room 30 seconds to vote (hands up for A, B, C or D), then press → to reveal the answer and the reasoning. Press → again for the next scenario. Click the numbers to jump.",
+        "Push for the why. The wrong answers are what people really do: argue with the answer, retry a vague prompt, or trust a precise-looking figure.",
+        "Each question maps to a slide: 1 context and cost, 2 strengths and failure modes, 3 fix the prompt, 4 the six parts of a brief, 5 branching."
+      ],
       data: {
-        eyebrow: "Quick check",
-        heading: "Three questions before we move on.",
+        eyebrow: "Check your thinking",
+        heading: "Five situations you'll meet <em>this month</em>.",
+        oneAtATime: true,
         questions: [
-          { q: "Claude gives a precise revenue figure you didn't provide. What's the most likely explanation?", options: ["It looked it up in your ERP", "It generated a plausible number", "It remembered it from last week"], answer: 1, why: "Without a tool or a file, a figure is generated, not retrieved. Ask for the source." },
-          { q: "Which part of a prompt most often fixes a vague answer?", options: ["Saying please", "More context about the task", "Writing in capitals"], answer: 1, why: "The model can only use what's in the window. Context is the lever." },
-          { q: "Why start a fresh chat for a new task?", options: ["Old chats expire", "To keep irrelevant context out of the window", "It's required for security"], answer: 1, why: "Irrelevant history costs time and can steer the answer." }
+          {
+            q: "You've worked in one chat all morning on the monthly operations report: three spreadsheets, two drafts, lots of back and forth. Answers are slowing down and it has started mixing up April and May figures. What's the best next step?",
+            options: ["Keep going, and tell it firmly to use only the May figures", "Start a new chat with only the May files, and keep the standing report instructions in a Project", "Ask it to forget everything about April", "Retry the last answer until the figures come out right"],
+            answer: 1,
+            why: "The window is full of old files and drafts that it re-reads, and you pay for, on every step, and they compete with what you want. Asking it to forget removes nothing. New task, new chat; standing context in a Project."
+          },
+          {
+            q: "You ask for a summary of supplier spend for the quarter from a 40-page PDF. It says spend with Hart Logistics was $412,600. You can't find that figure anywhere in the PDF. What's the most likely explanation, and what do you do?",
+            options: ["It pulled the figure from your ERP, so it's fine to use", "It added up line items you missed, so check its maths", "The PDF was too long, so it estimated, and estimates are close enough for a summary", "It may have generated a plausible number: ask for the page and line it came from, and tie it out"],
+            answer: 3,
+            why: "Without a tool or a source in the window, a precise-looking figure can be generated rather than retrieved. Ask where it came from and check it before it goes in front of anyone."
+          },
+          {
+            q: "You asked for “a summary of the stock count variances”. You got a generic paragraph with no item codes, no values and no site. What gets you a usable answer fastest?",
+            options: ["Edit your original message to name the site, count date, threshold and a table format, then resend", "Retry: it may do better second time", "Reply “more detail please, with numbers”", "Paste the same prompt into a new chat"],
+            answer: 0,
+            why: "The prompt was the problem. Retrying, or the same prompt elsewhere, gives a different vague answer, and “more detail” stacks another draft in the window. Editing replaces the weak answer with a better brief."
+          },
+          {
+            q: "Claude drafts an email chasing an overdue invoice. The figures are right, but it threatens debt collection in a first reminder to one of your largest customers. What was missing from the brief?",
+            options: ["A clearer task: say it's a payment reminder", "The format: ask for a shorter email", "Context and an example: who the customer is, that it's a first reminder, and a past email in the right tone", "A check: ask it to proofread the figures"],
+            answer: 2,
+            why: "The task and figures were fine. It didn't know the situation, so it reached for a generic collections tone. Context and one good example fix tone faster than any instruction about tone."
+          },
+          {
+            q: "An hour into building a cost allocation with Claude, you switched the allocation basis from headcount to floor space. Everything since is worse. You want to go back without losing the good work before the switch. What do you do?",
+            options: ["Tell it to undo the floor-space change and carry on", "Edit the message where you switched the basis, and carry on from there on a new branch", "Start again from scratch in a new chat", "Retry its most recent answer"],
+            answer: 1,
+            why: "Saying “undo” leaves all the floor-space work in the window to confuse it. Editing that earlier message branches from the last good point: the good work stays, the detour drops out of the context."
+          }
         ]
       }
     }

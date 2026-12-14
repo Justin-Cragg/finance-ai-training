@@ -3,7 +3,7 @@ WORKSHOP.chapter({
   "id": "interactive-plus",
   "title": "Interactive templates",
   "short": "Interactive",
-  "summary": "Process maps, drill-down charts, sequences, zoomable layers, chat replays, file walkthroughs, exercises and checks.",
+  "summary": "Process maps, drill-down charts, sequences, zoomable layers, chat replays and branches, brief comparisons, file walkthroughs, exercises and checks.",
   "duration": "15 min",
   "slides": [
     {
@@ -571,6 +571,239 @@ WORKSHOP.chapter({
             }
           ]
         }
+      }
+    },
+    {
+      "layout": "chatBranches",
+      "title": "When a prompt goes wrong",
+      "theme": "dark",
+      "notes": [
+        "Gallery sample of the chatBranches layout. Fields: references/content-schema.md."
+      ],
+      "data": {
+        "eyebrow": "Getting it right",
+        "heading": "Fix the prompt, <em>not the answer</em>.",
+        "window": "Claude · March commentary",
+        "startLabel": "A weak first answer",
+        "messages": [
+          {
+            "role": "user",
+            "text": "Write up the variances for March."
+          },
+          {
+            "role": "assistant",
+            "text": "Overall, March was a positive month. Revenue increased compared with the prior period and some expense lines changed. Margins remained broadly stable…",
+            "tag": "Vague: no figures, no drivers"
+          }
+        ],
+        "options": [
+          {
+            "label": "Piling on corrections",
+            "tone": "avoid",
+            "icon": "spark",
+            "title": "Pile on corrections",
+            "body": "Reply “no, more detail”, then “compare to last March”, then “only big lines”…",
+            "effect": "Every bad draft stays in the window. You pay to re-read it all, and it keeps steering.",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Write up the variances for March."
+              },
+              {
+                "role": "assistant",
+                "text": "Overall, March was a positive month. Revenue increased…",
+                "tag": "Still in context"
+              },
+              {
+                "role": "user",
+                "text": "No, more detail please."
+              },
+              {
+                "role": "assistant",
+                "text": "Certainly. In more detail, revenue increased by a moderate amount…",
+                "tag": "Still in context"
+              },
+              {
+                "role": "user",
+                "text": "Compare to last March, not February. Only big lines."
+              },
+              {
+                "role": "assistant",
+                "text": "Compared with last March, revenue increased by 12%…",
+                "tag": "Four drafts in, still guessing the format"
+              }
+            ]
+          },
+          {
+            "label": "Retry",
+            "icon": "arrow",
+            "title": "Retry",
+            "body": "Ask for a new answer to the same prompt.",
+            "effect": "Good for a one-off wobble. A vague prompt just gets a different vague answer.",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Write up the variances for March."
+              },
+              {
+                "role": "assistant",
+                "text": "March results were mixed. Revenue was up on February, while several cost lines moved…",
+                "ver": "2 / 2",
+                "hot": true
+              }
+            ]
+          },
+          {
+            "label": "Edit your message",
+            "icon": "doc",
+            "title": "Edit your message",
+            "body": "Improve the prompt and resend it.",
+            "effect": "The weak answer leaves the context. The arrows let you go back to the earlier version.",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Draft March variance commentary for the Kōwhai board pack. Compare with last March. Lines over $50k only, one sentence each with the driver. Flag anything you can't explain.",
+                "ver": "2 / 2",
+                "edited": true,
+                "hot": true
+              },
+              {
+                "role": "assistant",
+                "text": "Revenue +$520k (12%): Hollis contract from January. Freight +$148k (31%): fuel surcharges. Consulting +$62k: no driver found in the GL, please confirm.",
+                "hot": true
+              }
+            ]
+          },
+          {
+            "label": "Branch from a good point",
+            "icon": "flow",
+            "title": "Branch from a good point",
+            "body": "Edit an earlier message to carry on from there.",
+            "effect": "Everything after that point stays on the old branch, out of the context.",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Draft March variance commentary for the board pack…"
+              },
+              {
+                "role": "assistant",
+                "text": "Revenue +$520k (12%): Hollis contract… (good draft)"
+              },
+              {
+                "role": "user",
+                "text": "Try it against budget instead.",
+                "out": true,
+                "tag": "Old branch"
+              },
+              {
+                "role": "assistant",
+                "text": "Against budget, revenue is…",
+                "out": true,
+                "tag": "Old branch"
+              },
+              {
+                "role": "user",
+                "text": "Keep last March as the comparison and cut it to five lines for the CFO.",
+                "ver": "2 / 2",
+                "edited": true,
+                "hot": true
+              },
+              {
+                "role": "assistant",
+                "text": "Five lines, against last March: Revenue +$520k (12%), Hollis contract…",
+                "hot": true
+              }
+            ]
+          }
+        ],
+        "takeaway": "If the answer is wrong, the brief usually is. <strong>Edit the prompt</strong>; don't argue with the answer."
+      }
+    },
+    {
+      "layout": "briefCompare",
+      "title": "Poor brief, strong brief",
+      "theme": "light",
+      "notes": [
+        "Gallery sample of the briefCompare layout. Fields: references/content-schema.md."
+      ],
+      "data": {
+        "eyebrow": "Briefing in practice",
+        "heading": "Same task. <em>Different brief.</em>",
+        "weak": {
+          "label": "Poor brief",
+          "prompt": "Can you do the variance commentary for March?",
+          "output": "Revenue increased compared with the prior period, mainly due to higher sales. Expenses also increased, reflecting general cost pressures. Overall the result was favourable and the business remains in a strong position.",
+          "verdict": "Plausible, generic and unusable: no figures, no drivers, no idea which comparison or audience."
+        },
+        "strong": {
+          "label": "Strong brief",
+          "segments": [
+            {
+              "part": "role",
+              "text": "You're a management accountant preparing the monthly board pack."
+            },
+            {
+              "part": "context",
+              "text": "Kōwhai is a NZ manufacturer; attached are the March TB and last March's pack."
+            },
+            {
+              "part": "task",
+              "text": "Draft variance commentary for March against last March,"
+            },
+            {
+              "part": "format",
+              "text": "lines over $50k only, one sentence each with the amount, % and driver, in a table."
+            },
+            {
+              "part": "examples",
+              "text": "Match the tone of last year's commentary."
+            },
+            {
+              "part": "checks",
+              "text": "Don't guess a driver: flag any you can't find in the GL, and check totals tie to the TB."
+            }
+          ],
+          "outputList": [
+            "<b>Revenue +$520k (12%)</b>: Hollis contract, started January.",
+            "<b>Freight +$148k (31%)</b>: fuel surcharges across all carriers.",
+            "<b>Wages +$96k (8%)</b>: two new production roles from February.",
+            "<b>Consulting +$62k</b>: no driver found in the GL. Please confirm."
+          ],
+          "verdict": "Usable as a first draft: figures tie, drivers sourced, and the one gap is flagged, not invented."
+        },
+        "parts": [
+          {
+            "id": "role",
+            "label": "Role",
+            "why": "Sets the standard and vocabulary: a management accountant writes for a board, not a textbook."
+          },
+          {
+            "id": "context",
+            "label": "Context",
+            "why": "The model can only use what it's given. Without the TB and last year's pack, figures and tone are guesses."
+          },
+          {
+            "id": "task",
+            "label": "Task",
+            "why": "Names the comparison. “Variances” alone could mean budget, last month or last year."
+          },
+          {
+            "id": "format",
+            "label": "Format",
+            "why": "A threshold and a shape: you get a table you can paste, not three paragraphs to rework."
+          },
+          {
+            "id": "examples",
+            "label": "Examples",
+            "why": "Pointing to a good example is faster and more precise than describing a style."
+          },
+          {
+            "id": "checks",
+            "label": "Checks",
+            "why": "Gives it permission to say “I don't know”. That's what turns a made-up driver into a flagged one."
+          }
+        ],
+        "partsHint": "Press → to see what each part of the strong brief changed."
       }
     },
     {

@@ -32,6 +32,6 @@ You can also open `.claude/skills/finance-ai-onboarding/app/index.html` directly
 
 ## Workshop kit
 
-[.claude/skills/deloitte-workshop](.claude/skills/deloitte-workshop/SKILL.md) is the same engine and design system as a reusable kit for new workshops, including the interactive layouts (process map, drill-down chart, sequence, zoomable layers, chat replay, file walkthrough, timed exercise, knowledge check).
+[.claude/skills/deloitte-workshop](.claude/skills/deloitte-workshop/SKILL.md) is the same engine and design system as a reusable kit for new workshops, including the interactive layouts (process map, drill-down chart, sequence, zoomable layers, chat replay, conversation branches, brief comparison, file walkthrough, timed exercise, knowledge check).
 
 To use either skill in every project, copy its folder to `~/.claude/skills/`.

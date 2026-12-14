@@ -1,4 +1,4 @@
-/* Interactive layouts: processMap, drillChart, sequence, layerZoom, chatReplay, filePeek, exercise, check.
+/* Interactive layouts: processMap, drillChart, sequence, layerZoom, chatReplay, chatBranches, briefCompare, filePeek, exercise, check.
  * Same contract as js/layouts.js. All sizes are canvas pixels (the deck scales the 1920x1080 canvas to the
  * screen), so pointer deltas are divided by W.scale before they move anything. Fields: references/content-schema.md */
 (function () {
@@ -550,6 +550,10 @@
         ? `<aside class="cr__side card rv"><p class="eyebrow">${esc(side.title || "Context window")}</p>
             <div class="cr__meter"><span class="cr__mfill"></span></div>
             <p class="cr__mval"><b class="cr__used">0</b> / ${Number(side.max || 200000).toLocaleString("en-NZ")} tokens</p>
+            ${side.usage ? `<div class="cr__use"><p class="eyebrow">${esc(side.usage.title || "Usage so far")}</p>
+              <p class="cr__mval"><b class="cr__ucum">0</b> ${esc(side.usage.unit || "tokens processed")}</p>
+              <div class="cr__ubars">${msgs.map((m, i) => (m.role === "assistant" || m.role === "tool") ? `<i data-i="${i}"><span></span></i>` : "").join("")}</div>
+              <p class="cr__ulast micro"></p></div>` : ""}
             <ul class="cr__mlist">${(side.notes || []).map((x) => `<li>${rich(x)}</li>`).join("")}</ul></aside>`
         : `<aside class="cr__side cr__side--art card rv"><p class="eyebrow">${esc(side.title || "Artifact")}</p>
             <div class="cr__artbody">${(side.blocks || [])
@@ -578,6 +582,13 @@
       const fill = el.querySelector(".cr__mfill");
       const used = el.querySelector(".cr__used");
       const blks = [...el.querySelectorAll(".cr__blk")];
+      // Usage: every model call (each tool step and each answer) re-reads the whole window so far
+      const ucum = el.querySelector(".cr__ucum"), ulast = el.querySelector(".cr__ulast");
+      const ubars = [...el.querySelectorAll(".cr__ubars i")];
+      const callIn = (i) => (+side.base || 0) + msgs.slice(0, i).reduce((a, m) => a + (+m.tokens || 0), 0);
+      const callCost = (i) => callIn(i) + (msgs[i].role === "assistant" ? +msgs[i].tokens || 0 : 0);
+      const maxIn = Math.max(1, ...ubars.map((x) => callIn(+x.dataset.i)));
+      const fmt = (n) => Math.round(n).toLocaleString("en-NZ");
       const sync = (b, animate) => {
         // keep the newest message in view
         const lastShown = items[b - 1];
@@ -595,6 +606,24 @@
             g.to(o, { v: tot, duration: 0.8, onUpdate: () => (used.textContent = Math.round(o.v).toLocaleString("en-NZ")) });
           } else { fill.style.width = pct + "%"; used.textContent = tot.toLocaleString("en-NZ"); }
           fill.classList.toggle("is-warn", pct > 75);
+        }
+        if (ucum) {
+          const done = ubars.filter((x) => +x.dataset.i < b);
+          const tot = done.reduce((a, x) => a + callCost(+x.dataset.i), 0);
+          const o = { v: +ucum.dataset.v || 0 };
+          ucum.dataset.v = tot;
+          if (animate && !RM()) g.to(o, { v: tot, duration: 0.8, onUpdate: () => (ucum.textContent = fmt(o.v)) });
+          else ucum.textContent = fmt(tot);
+          ubars.forEach((x) => {
+            const on = +x.dataset.i < b;
+            const h = on ? (callIn(+x.dataset.i) / maxIn) * 100 : 0;
+            const bar = x.firstElementChild;
+            animate && !RM() ? g.to(bar, { height: h + "%", duration: 0.7, ease: "power3.out" }) : (bar.style.height = h + "%");
+            x.classList.toggle("is-last", on && x === done[done.length - 1]);
+          });
+          const last = done[done.length - 1];
+          const lbl = (side.usage && side.usage.lastLabel) || "This step re-read {n} tokens";
+          ulast.textContent = last ? lbl.replace("{n}", fmt(callIn(+last.dataset.i))) : "";
         }
         blks.forEach((k) => {
           const on = b >= +k.dataset.at;
@@ -623,6 +652,108 @@
         builds: msgs.length,
         onEnter(b) { items.forEach((i) => { const t = i.querySelector(".cr__txt"); if (t) delete t.dataset.typed; }); sync(b, false); },
         onBuild(b) { sync(b, true); }
+      };
+    }
+  };
+
+  /* =====================================================================
+   * chatBranches: one conversation, several ways to recover it (retry, edit, branch)
+   * ===================================================================== */
+  const miniMsg = (m) => {
+    const role = m.role || "user";
+    const flags = `${m.out ? " is-out" : ""}${m.edited ? " is-edited" : ""}${m.hot ? " is-hot" : ""}`;
+    const ver = m.ver ? `<span class="cb__ver">‹ ${esc(m.ver)} ›</span>` : "";
+    const tag = m.tag ? `<span class="cb__tag">${rich(m.tag)}</span>` : "";
+    return `<li class="cr__m cr__m--${esc(role)}${flags}">${role === "assistant" ? `<span class="cr__av">${W.logo("claude")}</span>` : ""}<span class="cb__col"><span class="cr__txt">${rich(m.text || "")}</span>${ver || tag ? `<span class="cb__meta">${m.edited ? W.icon("doc") : ""}${ver}${tag}</span>` : ""}</span></li>`;
+  };
+  W.layouts.chatBranches = {
+    render(d) {
+      const opts = d.options || [];
+      const states = [{ messages: d.messages || [] }, ...opts];
+      return `
+      <div class="cr cb has-side">
+        ${head(d)}
+        <div class="cr__body">
+          <div class="cr__win rv">
+            <div class="cr__bar0"><i></i><i></i><i></i><span>${esc(d.window || "Claude")}</span><small class="cb__state"></small></div>
+            <div class="cb__stack">${states.map((s, i) => `<ol class="cr__list cb__list" data-s="${i}">${(s.messages || []).map(miniMsg).join("")}</ol>`).join("")}</div>
+          </div>
+          <aside class="cb__opts">${opts
+            .map((o, i) => `<button class="cb__opt card ${o.tone === "avoid" ? "is-avoid" : ""}" data-i="${i + 1}" data-build="${i + 1}">
+              <span class="cb__ico">${W.icon(o.icon || "arrow")}</span>
+              <span class="cb__txt"><b>${rich(o.title || o.label)}</b>${o.body ? `<small>${rich(o.body)}</small>` : ""}${o.effect ? `<em>${rich(o.effect)}</em>` : ""}</span>
+            </button>`)
+            .join("")}</aside>
+        </div>
+        ${d.takeaway ? `<p class="takeaway" data-build="${opts.length + 1}">${rich(d.takeaway)}</p>` : ""}
+      </div>`;
+    },
+    mount(el, d) {
+      const opts = d.options || [];
+      const lists = [...el.querySelectorAll(".cb__list")];
+      const btns = [...el.querySelectorAll(".cb__opt")];
+      const state = el.querySelector(".cb__state");
+      let cur = -1;
+      const show = (i, animate) => {
+        if (i === cur) return;
+        cur = i;
+        lists.forEach((l, j) => {
+          const on = j === i;
+          l.classList.toggle("is-on", on);
+          if (on && animate && !RM()) g.fromTo(l.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" });
+          else if (on) g.set(l.children, { autoAlpha: 1, y: 0 });
+        });
+        btns.forEach((b) => b.classList.toggle("is-sel", +b.dataset.i === i));
+        state.textContent = i ? (opts[i - 1].label || opts[i - 1].title || "").replace(/<[^>]+>/g, "") : (d.startLabel || "Where we are");
+      };
+      btns.forEach((b) => (b.onclick = (e) => { e.stopPropagation(); show(+b.dataset.i, true); }));
+      return {
+        builds: opts.length + (d.takeaway ? 1 : 0),
+        onEnter(b) { cur = -1; show(Math.min(b, opts.length), false); },
+        onBuild(b) { show(Math.min(b, opts.length), true); }
+      };
+    }
+  };
+
+  /* =====================================================================
+   * briefCompare: a weak prompt and a strong one, side by side, with what each part adds
+   * ===================================================================== */
+  W.layouts.briefCompare = {
+    render(d) {
+      const L = d.weak || {}, R = d.strong || {};
+      const parts = d.parts || [];
+      const col = (x, cls, build) => `
+        <div class="bc__col ${cls}" data-build="${build}">
+          <p class="bc__lbl">${rich(x.label || "")}</p>
+          <div class="bc__prompt">${x.segments ? x.segments.map((s) => `<span class="bc__seg" data-p="${esc(s.part || "")}">${rich(s.text)}</span>`).join(" ") : rich(x.prompt || "")}</div>
+          <div class="bc__out"><span class="cr__av">${W.logo("claude")}</span><div>${x.output ? `<p>${rich(x.output)}</p>` : ""}${x.outputList ? `<ul>${x.outputList.map((li) => `<li>${rich(li)}</li>`).join("")}</ul>` : ""}</div></div>
+          ${x.verdict ? `<p class="bc__verdict">${rich(x.verdict)}</p>` : ""}
+        </div>`;
+      return `
+      <div class="bc">
+        ${head(d)}
+        <div class="bc__grid">${col(L, "bc__col--weak", 1)}${col(R, "bc__col--strong", 2)}</div>
+        <div class="bc__parts" data-build="3">${parts.map((p) => `<button class="bc__chip" data-p="${esc(p.id)}">${esc(p.label)}</button>`).join("")}<p class="bc__why"></p></div>
+      </div>`;
+    },
+    mount(el, d) {
+      const parts = d.parts || [];
+      const chips = [...el.querySelectorAll(".bc__chip")];
+      const segs = [...el.querySelectorAll(".bc__seg")];
+      const why = el.querySelector(".bc__why");
+      const pick = (id) => {
+        chips.forEach((c) => c.classList.toggle("is-on", c.dataset.p === id));
+        segs.forEach((s) => s.classList.toggle("is-on", s.dataset.p === id));
+        el.querySelector(".bc").classList.toggle("has-pick", !!id);
+        const p = parts.find((x) => x.id === id);
+        why.innerHTML = p ? `<b>${esc(p.label)}.</b> ${rich(p.why || "")}` : rich(d.partsHint || "Press → or click a part to see what it changed.");
+      };
+      chips.forEach((c) => (c.onclick = (e) => { e.stopPropagation(); pick(c.dataset.p); }));
+      const at = (b) => (b > 3 ? (parts[b - 4] || {}).id : null);
+      return {
+        builds: 3 + parts.length,
+        onEnter(b) { pick(at(b)); },
+        onBuild(b) { pick(at(b)); }
       };
     }
   };
@@ -741,10 +872,11 @@
     render(d) {
       const qs = d.questions || [];
       return `
-      <div class="ck">
+      <div class="ck ${d.oneAtATime ? "ck--one" : ""}">
         ${head(d)}
-        <div class="ck__grid" style="--cols:${d.columns || Math.min(qs.length, 3)}">${qs
-          .map((q, i) => `<article class="card ck__q rv" data-q="${i}">
+        ${d.oneAtATime ? `<div class="ck__dots rv">${qs.map((_, i) => `<button class="ck__dot" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join("")}</div>` : ""}
+        <div class="ck__grid" style="--cols:${d.oneAtATime ? 1 : d.columns || Math.min(qs.length, 3)}">${qs
+          .map((q, i) => `<article class="card ck__q ${d.oneAtATime ? "" : "rv"}" data-q="${i}">
             <p class="ck__n micro">Question ${i + 1}</p>
             <h3 class="ck__text">${rich(q.q)}</h3>
             <ol class="ck__opts">${q.options.map((o, j) => `<li><button class="ck__opt" data-o="${j}"><span class="ck__l">${String.fromCharCode(65 + j)}</span><span>${rich(o)}</span></button></li>`).join("")}</ol>
@@ -774,6 +906,27 @@
         g.set(c.querySelector(".ck__why"), { autoAlpha: 0 });
       };
       cards.forEach((c, i) => c.querySelectorAll(".ck__opt").forEach((b) => (b.onclick = () => reveal(i, +b.dataset.o, true))));
+      if (d.oneAtATime) {
+        // One question at a time: → shows the answer, the next → moves to the next question
+        const dots = [...el.querySelectorAll(".ck__dot")];
+        let cur = -1;
+        const showQ = (i, animate) => {
+          if (i !== cur) {
+            cards.forEach((c, j) => { c.classList.toggle("is-cur", j === i); if (j !== i) g.set(c, { autoAlpha: 0 }); });
+            if (animate && !RM()) g.fromTo(cards[i], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" });
+            else g.set(cards[i], { autoAlpha: 1, y: 0 });
+            cur = i;
+          }
+          dots.forEach((x, j) => { x.classList.toggle("is-cur", j === i); x.classList.toggle("is-done", j < i); });
+        };
+        dots.forEach((x) => (x.onclick = (e) => { e.stopPropagation(); hide(+x.dataset.i); showQ(+x.dataset.i, true); }));
+        const sync1 = (b, animate) => {
+          const i = Math.min(qs.length - 1, Math.floor(b / 2));
+          showQ(i, animate);
+          b % 2 === 1 ? reveal(i, null, animate) : hide(i);
+        };
+        return { builds: qs.length * 2 - 1, onEnter: (b) => { cur = -1; sync1(b, false); }, onBuild: (b) => sync1(b, true) };
+      }
       const sync = (b, prev, animate) => qs.forEach((_, i) => (i < b ? (i >= prev || !animate) && reveal(i, null, animate) : hide(i)));
       return { builds: qs.length, onEnter: (b) => sync(b, 0, false), onBuild: (b, prev) => sync(b, prev, true) };
     }

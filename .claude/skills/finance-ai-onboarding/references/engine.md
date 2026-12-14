@@ -67,7 +67,7 @@ W.layouts.myLayout = {
 
 ## Interactive layouts
 
-`js/interactive.js` and `css/interactive.css` add `processMap`, `drillChart`, `sequence`, `layerZoom`, `chatReplay`, `filePeek`, `exercise` and `check`. They share one slide-over detail panel (`.ipanel`, built by `panel()` and `detailHtml()`); Esc closes it. Keep new interactive layouts in that file so `layouts.js` stays the simple set.
+`js/interactive.js` and `css/interactive.css` add `processMap`, `drillChart`, `sequence`, `layerZoom`, `chatReplay`, `chatBranches`, `briefCompare`, `filePeek`, `exercise` and `check`. They share one slide-over detail panel (`.ipanel`, built by `panel()` and `detailHtml()`); Esc closes it. Keep new interactive layouts in that file so `layouts.js` stays the simple set.
 
 ## Adding a demo type
 
