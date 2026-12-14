@@ -97,6 +97,9 @@ body[data-theme="light"] { --chrome-fg: #000; --chrome-fg-2: var(--d-grey-7); --
 }
 .slide.theme-dark { background: transparent; }
 .slide.is-active, .slide.is-leaving { visibility: visible; }
+/* A child with visibility:visible (a CSS state class, or GSAP's autoAlpha inline style) shows through a hidden
+   parent. Keep everything inside an inactive slide hidden, and use visibility:inherit for "shown" states. */
+.slide:not(.is-active):not(.is-leaving) * { visibility: hidden !important; }
 .slide.is-leaving { pointer-events: none; }
 .slide__inner { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1680px; margin: 0 auto; }
 

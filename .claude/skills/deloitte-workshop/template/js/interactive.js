@@ -700,8 +700,9 @@
         lists.forEach((l, j) => {
           const on = j === i;
           l.classList.toggle("is-on", on);
-          if (on && animate && !RM()) g.fromTo(l.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" });
-          else if (on) g.set(l.children, { autoAlpha: 1, y: 0 });
+          // opacity only: an inline visibility:visible would show through the hidden lists and slides
+          if (on && animate && !RM()) g.fromTo(l.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" });
+          else g.set(l.children, { clearProps: "opacity,transform,visibility" });
         });
         btns.forEach((b) => b.classList.toggle("is-sel", +b.dataset.i === i));
         state.textContent = i ? (opts[i - 1].label || opts[i - 1].title || "").replace(/<[^>]+>/g, "") : (d.startLabel || "Where we are");

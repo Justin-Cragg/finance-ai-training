@@ -46,6 +46,7 @@ There is no build step, no bundler and no package.json.
 - **Fixed canvas.** Above 900px wide, the top bar, stage and rail live in a 1920×1080 `.canvas` that `fit()` in `js/deck.js` scales and letterboxes. Size with `calc(N * var(--vw))` and `var(--vh)` (1% of the canvas), never raw `vw`/`vh`, and don't add short-screen media queries. Below 900px wide nothing scales: slides stack and scroll internally.
 - **Pointer maths under scaling:** `getBoundingClientRect` and pointer deltas are in screen pixels, so divide by `W.scale` before moving anything on the canvas.
 - **Interactive layouts** (`js/interactive.js`, `css/interactive.css`) share the `.ipanel` slide-over. Their stage reserves 400px on the right only while the panel is open (`:has(.ipanel.is-open)`).
+- **Hidden slides and `visibility`.** A child with `visibility: visible` shows through a hidden parent. `base.css` forces everything inside an inactive slide to hidden; for "shown" states use `visibility: inherit`, and never `transition: all` on elements that change visibility.
 - **Agenda** switches to a dense style above 7 chapters so 10 rows fit.
 
 ## Run and verify
