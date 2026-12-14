@@ -3,6 +3,34 @@
   const W = window.WORKSHOP;
   const g = window.gsap;
   const S = { slides: [], index: -1, build: 0, tl: null, wheelLock: 0, wheelAcc: 0 };
+  /* Colour mode: "mixed" keeps each slide's own theme; "dark" or "light" forces the whole deck.
+     Set the default in config.options.theme; L cycles it live and the choice is remembered. */
+  const MODES = ["mixed", "dark", "light"];
+  const MODE_LABEL = { mixed: "Mixed", dark: "Dark", light: "Light" };
+  let mode = (() => {
+    let m = null;
+    try { m = localStorage.getItem("workshop-theme"); } catch (e) {}
+    m = m || ((W.config && W.config.options) || {}).theme || "mixed";
+    return MODES.includes(m) ? m : "mixed";
+  })();
+  const themeOf = (def) => (mode === "mixed" ? def.theme || "dark" : mode);
+  function setMode(m) {
+    mode = MODES.includes(m) ? m : "mixed";
+    try { localStorage.setItem("workshop-theme", mode); } catch (e) {}
+    S.slides.forEach((x) => {
+      if (!x.el) return;
+      x.el.classList.remove("theme-dark", "theme-light");
+      x.el.classList.add("theme-" + themeOf(x.def));
+    });
+    const cur = S.slides[S.index];
+    if (cur) document.body.dataset.theme = themeOf(cur.def);
+    document.documentElement.dataset.mode = mode;
+    const b = W.qs("#modeBtn");
+    if (b) { b.querySelector("span").textContent = MODE_LABEL[mode]; b.setAttribute("aria-label", "Colour mode: " + MODE_LABEL[mode] + ". Press L to change."); }
+    if (liveEl) liveEl.textContent = "Colour mode: " + MODE_LABEL[mode];
+  }
+  const cycleMode = () => setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]);
+
   let stage, railEl, notesEl, overviewEl, helpEl, liveEl, blackEl, glowA, glowB;
 
   const cur = () => S.slides[S.index];
@@ -29,7 +57,7 @@
       const def = s.def;
       const layout = W.layouts[def.layout];
       const el = document.createElement("section");
-      el.className = `slide slide--${def.layout} theme-${def.theme || "dark"}`;
+      el.className = `slide slide--${def.layout} theme-${themeOf(def)}`;
       el.setAttribute("aria-roledescription", "slide");
       el.setAttribute("aria-label", def.title || s.ch.title);
       el.dataset.index = i;
@@ -130,7 +158,7 @@
     to.el.classList.add("is-active");
     to.el.scrollTop = 0;
     primeBuilds(to, S.build);
-    document.body.dataset.theme = to.def.theme || "dark";
+    document.body.dataset.theme = themeOf(to.def);
 
     const tl = g.timeline({
       onComplete: () => {
@@ -230,6 +258,7 @@
       <dt>O / Esc</dt><dd>Overview of all slides</dd>
       <dt>N</dt><dd>Speaker notes</dd>
       <dt>F</dt><dd>Fullscreen</dd>
+      <dt>L</dt><dd>Colour mode: mixed, all dark, all light</dd>
       <dt>B or .</dt><dd>Black screen</dd>
       <dt>?</dt><dd>This help</dd></dl></div>`;
     helpEl.onclick = () => toggle(helpEl, false);
@@ -304,6 +333,7 @@
         else toggle(overviewEl);
         break;
       case "o": case "O": toggle(overviewEl); break;
+      case "l": case "L": cycleMode(); break;
       case "n": case "N": toggle(notesEl); break;
       case "f": case "F":
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -389,6 +419,9 @@
     mountAll();
     buildChrome();
     bindInput();
+    const mb = W.qs("#modeBtn");
+    if (mb) mb.onclick = (e) => { e.stopPropagation(); cycleMode(); mb.blur(); };
+    setMode(mode);
     if ((W.config.options || {}).notesOpenOnStart) toggle(notesEl, true);
     const { i, b } = fromHash();
     const start = () => go(i, b, { instant: true });

@@ -35,14 +35,14 @@ WORKSHOP.chapter({
       layout: "steps",
       title: "The agent design canvas",
       theme: "light",
-      notes: "This is the one-page canvas teams fill in at the start of the capstone. The guardrails and checkpoints boxes are where audit backgrounds shine.",
+      notes: "This is the one-page canvas teams fill in at the start of the capstone. Context and tools links back to day 1: which Project, which skills, which connectors. The guardrails and checkpoints boxes are where finance and control experience shines.",
       data: {
         eyebrow: "Design canvas",
         heading: "Six boxes before <em>you build anything</em>.",
         steps: [
           { title: "Goal", body: "One outcome, measurable.", icon: "spark" },
           { title: "Trigger", body: "On request, on a schedule, or on an event.", icon: "clock" },
-          { title: "Inputs and tools", body: "What it reads; what it can do.", icon: "tools" },
+          { title: "Context and tools", body: "Project, memory and skills it starts with; what it can do.", icon: "tools" },
           { title: "Guardrails", body: "What it must never do; hooks that enforce it.", icon: "shield" },
           { title: "Outputs", body: "Format, destination, audience.", icon: "doc" },
           { title: "Human checkpoints", body: "Where a person reviews or approves.", icon: "user" }

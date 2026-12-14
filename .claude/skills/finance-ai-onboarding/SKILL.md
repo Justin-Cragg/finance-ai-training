@@ -54,7 +54,7 @@ The outline, open items and materials list are in the Claude Doc "Finance AI onb
 
 On macOS or Linux: `bash <skill-dir>/scripts/launch.sh <skill-dir>/app [chapter]` (no arguments opens module 1). Opening `app/index.html` directly also works (MP4s included).
 
-Controls: **→ / Space / clicker** next, **←** back, **1–9** module, **O** overview, **N** notes, **F** fullscreen, **B** black screen, **?** help. On exercise slides **T** starts and pauses the timer and **R** resets it. On interactive slides, click a step, bar, message or layer to open its detail; **Esc** closes it.
+Controls: **→ / Space / clicker** next, **←** back, **1–9** module, **O** overview, **N** notes, **F** fullscreen, **L** colour mode (mixed, all dark, all light), **B** black screen, **?** help. On exercise slides **T** starts and pauses the timer and **R** resets it. On interactive slides, click a step, bar, message or layer to open its detail; **Esc** closes it.
 
 ## Editing
 

@@ -67,6 +67,11 @@ body[data-theme="light"] { --chrome-fg: #000; --chrome-fg-2: var(--d-grey-7); --
 .topbar__sep { width: 1px; height: 20px; background: var(--chrome-line); }
 .topbar__title { font-size: var(--fs-small); color: var(--chrome-fg-2); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar__chapter { margin-left: auto; font-size: var(--fs-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--chrome-fg-2); white-space: nowrap; }
+.topbar__mode { pointer-events: auto; display: flex; align-items: center; gap: 8px; margin-left: 18px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--chrome-line); color: var(--chrome-fg-2); font-size: var(--fs-micro); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .3s, border-color .3s; }
+.topbar__mode:hover, .topbar__mode:focus-visible { color: var(--chrome-fg); border-color: var(--d-green); outline: none; }
+.topbar__mode i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+html[data-mode="dark"] .topbar__mode i { background: currentColor; }
+html[data-mode="light"] .topbar__mode i { background: transparent; }
 .topbar__chapter b { color: var(--d-green); font-weight: 600; margin-right: .6em; }
 
 .rail {

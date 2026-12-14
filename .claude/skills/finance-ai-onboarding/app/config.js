@@ -34,6 +34,7 @@ window.WORKSHOP_CONFIG = {
 
   options: {
     locale: "en-NZ",
+    theme: "mixed",          // "mixed" (each slide's own theme), "dark" or "light"; L switches live
     reducedMotion: "auto",
     showSlideCounter: true,
     notesOpenOnStart: false

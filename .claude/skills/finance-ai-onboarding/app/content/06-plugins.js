@@ -23,7 +23,7 @@ WORKSHOP.chapter({
         root: {
           title: "Plugin · month-end close",
           children: [
-            { title: "Skills", sub: "How the work is done", icon: "skills", body: "The procedures: flux commentary, accruals, reconciliation triage.", points: ["Loaded only when relevant", "Same SKILL.md format as day 1"] },
+            { title: "Skills", sub: "How the work is done", icon: "skills", body: "The procedures: flux commentary, accruals, reconciliation triage.", points: ["Loaded only when relevant", "Same SKILL.md format as day 1", "Client facts still come from each Project"] },
             { title: "Connectors", sub: "What it can reach", icon: "mcp", body: "MCP servers the skills need: the ERP, the document store, the close tracker.", points: ["Configured once in the plugin", "Each still signs in as its own role"] },
             { title: "Commands", sub: "Shortcuts people type", icon: "arrow", body: "Slash commands such as /close-pack or /flux that start a task with the right context.", points: ["Easy to remember", "Consistent across the team"] },
             { title: "Subagents", sub: "Specialists it can call", icon: "team", body: "Focused helpers with their own instructions, such as a reviewer that checks the preparer's work.", points: ["Maker and checker", "Keeps the main task's context clean"] },

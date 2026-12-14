@@ -47,6 +47,7 @@ There is no build step, no bundler and no package.json.
 - **Pointer maths under scaling:** `getBoundingClientRect` and pointer deltas are in screen pixels, so divide by `W.scale` before moving anything on the canvas.
 - **Interactive layouts** (`js/interactive.js`, `css/interactive.css`) share the `.ipanel` slide-over. Their stage reserves 400px on the right only while the panel is open (`:has(.ipanel.is-open)`).
 - **Hidden slides and `visibility`.** A child with `visibility: visible` shows through a hidden parent. `base.css` forces everything inside an inactive slide to hidden; for "shown" states use `visibility: inherit`, and never `transition: all` on elements that change visibility.
+- **Colour mode.** `config.options.theme` (or **L**, remembered in localStorage) can force every slide dark or light, so every layout must read well in both themes: use the theme variables, never hard-coded black or white.
 - **Agenda** switches to a dense style above 7 chapters so 10 rows fit.
 
 ## Run and verify

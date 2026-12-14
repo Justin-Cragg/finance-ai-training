@@ -100,7 +100,7 @@ Launch the deck for the user:
 Use `-Chapter N` to jump to a chapter, `-Kiosk` for fullscreen and `-Stop` to stop the server. On macOS or Linux, run `bash <skill-dir>/scripts/launch.sh ./workshops/<slug> [chapter]`.
 
 Then tell the user:
-- the presenter controls: **→ / Space / clicker** next, **←** back, **1–9** chapter, **O** overview, **N** notes, **F** fullscreen, **B** black screen, **T** diagram tags, **?** help;
+- the presenter controls: **→ / Space / clicker** next, **←** back, **1–9** chapter, **O** overview, **N** notes, **F** fullscreen, **L** colour mode, **B** black screen, **T** diagram tags, **?** help;
 - any placeholders still to fill, such as video links, photos and VERIFY items.
 
 Offer to package the finished workshop as its own project skill, the way `finance-ai-onboarding` is, if it will be presented and edited repeatedly.

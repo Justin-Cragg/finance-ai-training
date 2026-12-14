@@ -35,6 +35,7 @@ window.WORKSHOP_CONFIG = {
 
   options: {
     locale: "en-NZ",          // dates and number formatting
+    theme: "mixed",          // "mixed" (each slide's own theme), "dark" or "light"; L switches live
     reducedMotion: "auto",    // "auto" follows the OS setting; true forces minimal motion
     showSlideCounter: true,
     notesOpenOnStart: false

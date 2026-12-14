@@ -284,6 +284,7 @@ data: { columns: 3, oneAtATime: false, questions: [ { q: "…", options: ["…",
 | `videos.<key>` | `{ type: youtube\|vimeo\|iframe\|mp4, src, poster }`. An empty `src` shows a placeholder |
 | `chapters.<id>` | `false` hides that chapter |
 | `options.locale` | locale for the date and number formatting |
+| `options.theme` | `"mixed"` (each slide's own theme, the default), `"dark"` or `"light"` for the whole deck. Presenters switch live with **L** or the topbar button; the choice is remembered in the browser |
 | `options.reducedMotion` | `"auto"` or `true` |
 | `options.showSlideCounter`, `options.notesOpenOnStart` | presenter conveniences |
 

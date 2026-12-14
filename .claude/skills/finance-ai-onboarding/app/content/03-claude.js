@@ -4,8 +4,8 @@ WORKSHOP.chapter({
   id: "claude",
   title: "Claude in depth",
   short: "Claude",
-  summary: "Where Claude lives, Projects and memory, Code versus Cowork, and artifacts. <b>W2</b> Build an artifact.",
-  duration: "90 min",
+  summary: "Where Claude lives, Code versus Cowork, setting up Projects and memory so every chat starts informed, and artifacts. <b>W2</b> Build an artifact.",
+  duration: "110 min",
   lede: "One assistant, several places to use it, and a way to turn answers into working tools.",
   openerNotes: "This chapter moves from understanding to using. Participants should have Claude open from here on.",
   slides: [
@@ -71,21 +71,134 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
-      title: "Chats, Projects and memory",
+      layout: "statement",
+      title: "Set it up once",
       theme: "dark",
-      notes: "Most people over-use one long chat. Push them towards one Project per engagement, with instructions and key files, and fresh chats for each task.",
+      notes: [
+        "Callback to the context slide in module 1: every chat that starts from nothing means re-explaining the business, the period and the style, and paying for it in time and tokens.",
+        "The next four slides show the places Claude keeps context for you, so a new chat starts informed."
+      ],
       data: {
-        eyebrow: "Organise your work",
-        heading: "Chats for tasks. <em>Projects</em> for context.",
-        columns: 3,
+        eyebrow: "Remember the context window?",
+        text: "Stop re-explaining. <em>Set it up once.</em>",
+        sub: "Preferences, memory, Projects and skills mean a new chat can start already knowing the business, the period and how you like it done."
+      }
+    },
+    {
+      layout: "layerZoom",
+      title: "What every chat starts with",
+      theme: "dark",
+      notes: [
+        "Click each layer to open it. Walk them in order: these are what Claude can bring to a chat before you type a word.",
+        "Key distinction: some layers are loaded every time (preferences, Project instructions); others are pulled in only when relevant (memory, large Project files, the full text of a skill). Everything that is loaded still uses the context window from module 1, so keep instructions tight.",
+        "Rule of thumb for the room: chats for tasks, Projects for context, skills for procedures.",
+        "VERIFY settings names and plan availability: memory and chat search are controlled by owners on Team and Enterprise plans, and a new version of Projects is in beta."
+      ],
+      data: {
+        eyebrow: "Before you type a word",
+        heading: "What every chat <em>starts with</em>.",
+        hint: "Click a layer to see what it holds",
+        root: {
+          title: "A new chat",
+          columns: 5,
+          children: [
+            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions.", points: ["Set once in Settings", "Applies to every chat", "About you, not a client"] },
+            { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"] },
+            { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one client or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per client or workstream"] },
+            { title: "Skills", sub: "Descriptions only, until needed", icon: "skills", body: "How specific tasks are done. Claude sees each skill's name and description, and opens the full skill only when the task comes up.", points: ["Work anywhere, not tied to a Project", "Covered in depth in module 5"] },
+            { title: "Your message", sub: "The task", icon: "llm", body: "Now the prompt only needs the task itself. “Draft March commentary” is enough when everything else is already set up.", points: ["Shorter prompts", "More consistent answers"] }
+          ]
+        }
+      }
+    },
+    {
+      layout: "filePeek",
+      title: "Good Project instructions",
+      theme: "dark",
+      notes: [
+        "Press → to light up each block, or click a callout.",
+        "These are the Project instructions for the Kōwhai close Project participants will build in the next exercise. Short, factual, and written like a briefing note for a new team member.",
+        "What doesn't belong here: the step-by-step procedure for a task (that's a skill, module 5) and anything about you personally (that's your preferences)."
+      ],
+      data: {
+        eyebrow: "Inside a Project",
+        heading: "Write it like a <em>briefing note</em>.",
+        file: "Project instructions",
+        path: "Kōwhai · FY27 month-end/",
+        lines: [
+          "You're supporting the Kōwhai finance team with",
+          "month-end reporting and the monthly board pack.",
+          "",
+          "## The business",
+          "- Kōwhai Manufacturing Ltd, NZ, GST registered.",
+          "- Year end 31 March. Reporting currency NZD.",
+          "- Two sites: Hamilton (production), Auckland (sales).",
+          "",
+          "## Numbers",
+          "- Materiality for commentary: $50k or 10%.",
+          "- Compare with the same month last year unless",
+          "  asked otherwise.",
+          "",
+          "## House style",
+          "- NZ English. Amounts in $000s, one decimal.",
+          "- Tables first, then one sentence per line.",
+          "",
+          "## Don't",
+          "- Don't guess a driver. Flag it instead.",
+          "- Don't post or change anything in the ERP.",
+          "",
+          "## Files in this Project",
+          "- TB_<month>.xlsx: trial balance for each month.",
+          "- BoardPack_FY26.pdf: last year's pack, for tone."
+        ],
+        callouts: [
+          { lines: [1, 2], title: "Role and purpose", body: "Who Claude is working for and what this Project is for, in two lines." },
+          { lines: [4, 7], title: "The business", body: "The facts you'd otherwise retype in every chat: entity, year end, currency, sites." },
+          { lines: [9, 12], title: "Numbers and thresholds", body: "Materiality and the default comparison, so “draft March commentary” is never ambiguous." },
+          { lines: [14, 16], title: "House style", body: "How the output should look, so every chat produces the same format." },
+          { lines: [18, 20], title: "Don'ts", body: "The guardrails. Short and specific works better than long and general." },
+          { lines: [22, 24], title: "Where things are", body: "Tells Claude which file to use for what. Clear file names help it find the right one." }
+        ]
+      }
+    },
+    {
+      layout: "cards",
+      title: "How memory works",
+      theme: "light",
+      notes: [
+        "Memory is what Claude learns about you over time from your chats. It's useful, and it needs managing like any record.",
+        "Show where to find it: Settings, then the memory section. Open your own memory and show the room what it holds.",
+        "VERIFY before each delivery: memory behaviour, settings names and plan availability change often. On Team and Enterprise plans, owners decide whether memory is available."
+      ],
+      data: {
+        eyebrow: "Memory",
+        heading: "It remembers. <em>You stay in charge.</em>",
+        columns: 4,
         build: true,
         cards: [
-          { icon: "llm", title: "Chat", meta: "One task", body: "A single conversation. Start fresh for each new task to keep the context clean." },
-          { icon: "knowledge", title: "Project", meta: "One engagement", body: "Instructions and files every chat starts with: the client, the year end, the house style." },
-          { icon: "memory", title: "Memory", meta: "Across chats", body: "Preferences Claude carries between chats. Review what it remembers; delete what it shouldn't." }
+          { icon: "memory", title: "Saves as you chat", meta: "Automatic", body: "Claude notes useful facts as you work. Say “remember this” to save something on purpose." },
+          { icon: "knowledge", title: "Separate per Project", meta: "Scoped", body: "Each Project has its own memory. It can be kept fully separate from your other chats." },
+          { icon: "search", title: "You can see it", meta: "Reviewable", body: "View, edit or delete what it remembers in Settings. Pause or reset it at any time." },
+          { icon: "shield", title: "Off when you need it", meta: "Per chat", body: "Turn memory off for one chat, or use an incognito chat that isn't saved to your history." }
         ],
-        takeaway: "Set up the Project once and <strong>every chat starts informed</strong>."
+        takeaway: "Memory is about <strong>you and your work</strong>. Client facts belong in the Project."
+      }
+    },
+    {
+      layout: "split",
+      title: "Memory: use it well",
+      theme: "dark",
+      notes: [
+        "The governance slide. The point to land: a Project's memory can be referenced outside that Project unless you turn off its use of account memory. For client work, keep each client's Project separate.",
+        "Check your firm's policy on memory for client work before switching it on.",
+        "VERIFY the Project memory isolation setting name before each delivery."
+      ],
+      data: {
+        eyebrow: "Memory in practice",
+        heading: "Useful for you. <em>Careful with clients.</em>",
+        left: { title: "Let it remember", tone: "keep", items: ["Your role, team and the reports you own", "How you like output laid out", "Recurring work: the close timetable, the board cycle", "Corrections you've made, so you don't make them twice"] },
+        right: { title: "Watch for", tone: "fade", items: ["One client's details turning up in another's work: keep each client Project separate", "Treating memory as a source of truth: facts and figures belong in Project files", "Out-of-date memories: review them each quarter", "Confidential work: turn memory off, or use an incognito chat"] },
+        takeaway: "Review your memory like a <strong>working paper</strong>: it should be accurate, current and appropriate."
       }
     },
     {
@@ -103,6 +216,31 @@ WORKSHOP.chapter({
         body: "Instructions, knowledge files and a first chat that already knows the client.",
         logos: ["claude"],
         watchFor: ["The instructions: role, client, year end, house style", "Knowledge: what to upload and what to leave out", "A new chat that needs no background"]
+      }
+    },
+    {
+      layout: "exercise",
+      title: "Set up your Project",
+      theme: "light",
+      notes: [
+        "Individual. Everyone builds their own Kōwhai Project, which they then use in W2.",
+        "Coaches: check the instructions are short and factual, and that nobody has pasted a procedure in (that's a skill, module 5).",
+        "The test in step 4 is the point: a one-line prompt should produce on-style output without any background."
+      ],
+      data: {
+        eyebrow: "Hands-on",
+        heading: "Set up your Project.",
+        format: "Individual",
+        minutes: 15,
+        output: "a working Kōwhai Project",
+        steps: [
+          "Create a Project called “Kōwhai · FY27 month-end”.",
+          "Write the instructions using the briefing-note template: purpose, business, numbers, style, don'ts, files.",
+          "Add the March TB and last year's board pack as Project files.",
+          "Start a new chat and type only “Draft March variance commentary.” Check it uses the right comparison and style."
+        ],
+        success: ["Instructions fit on one screen", "A one-line prompt gives on-style output", "You've checked your memory settings"],
+        materials: ["Briefing-note template", "Kōwhai March TB and FY26 board pack"]
       }
     },
     {
@@ -183,7 +321,7 @@ WORKSHOP.chapter({
         minutes: 45,
         output: "a shared artifact link",
         steps: [
-          "Ask Claude for a flux dashboard from the current and prior-year Kōwhai TBs.",
+          "In your Kōwhai Project, ask Claude for a flux dashboard from the current and prior-year TBs.",
           "Add a materiality filter and a drill-down from line to account.",
           "Check the totals tie to the TB. Fix anything that doesn't.",
           "Share the link in the cohort Project, with one sentence on what you'd use it for."

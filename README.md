@@ -22,7 +22,7 @@ A two-day, in-person programme that takes audit and BA staff from how models wor
 
 You can also open `.claude/skills/finance-ai-onboarding/app/index.html` directly. The deck scales to any screen size.
 
-**Controls:** → / Space / clicker next · ← back · 1–9 module · O overview · N notes · F fullscreen · B black screen · ? help · T / R timer on exercise slides · click steps, bars, messages and layers for detail, Esc to close.
+**Controls:** → / Space / clicker next · ← back · 1–9 module · O overview · N notes · F fullscreen · L light/dark/mixed · B black screen · ? help · T / R timer on exercise slides · click steps, bars, messages and layers for detail, Esc to close.
 
 ### Where things live
 
