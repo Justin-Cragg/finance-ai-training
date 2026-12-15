@@ -674,12 +674,27 @@
   /* =====================================================================
    * chatBranches: one conversation, several ways to recover it (retry, edit, branch)
    * ===================================================================== */
+  // The real controls, drawn as they appear in the Claude apps (glyphs, not screenshots)
+  const CTRL = { copy: ["⧉", "Copy"], retry: ["↻", "Retry"], edit: ["✎", "Edit"], up: ["👍︎", "Good"], down: ["👎︎", "Bad"] };
+  const ctrlBtn = (k, hot) => {
+    const c = CTRL[k] || [k, k];
+    return `<span class="cb__btn${hot ? " is-hot" : ""}" title="${esc(c[1])}"><i>${c[0]}</i>${hot ? `<b>${esc(c[1])}</b>` : ""}</span>`;
+  };
   const miniMsg = (m) => {
     const role = m.role || "user";
+    if (role === "menu")
+      return `<li class="cr__m cb__menu"><p>${rich(m.title || "Rewind")}</p><ol>${(m.items || []).map((x, i) => `<li class="${i === m.sel ? "is-sel" : ""}">${i === m.sel ? "❯ " : "&nbsp;&nbsp;"}${rich(x)}</li>`).join("")}</ol>${m.hint ? `<small>${rich(m.hint)}</small>` : ""}</li>`;
+    if (role === "cmd")
+      return `<li class="cr__m cb__cmd${m.hot ? " is-hot" : ""}${m.out ? " is-out" : ""}"><span>&gt;</span><code>${rich(m.text)}</code>${m.tag ? `<span class="cb__tag">${rich(m.tag)}</span>` : ""}</li>`;
+    if (role === "out")
+      return `<li class="cr__m cb__outl${m.hot ? " is-hot" : ""}${m.out ? " is-out" : ""}"><span>●</span><code>${rich(m.text)}</code>${m.tag ? `<span class="cb__tag">${rich(m.tag)}</span>` : ""}</li>`;
     const flags = `${m.out ? " is-out" : ""}${m.edited ? " is-edited" : ""}${m.hot ? " is-hot" : ""}`;
-    const ver = m.ver ? `<span class="cb__ver">‹ ${esc(m.ver)} ›</span>` : "";
+    const ver = m.ver ? `<span class="cb__ver${m.verHot ? " is-hot" : ""}">‹ ${esc(m.ver)} ›</span>` : "";
     const tag = m.tag ? `<span class="cb__tag">${rich(m.tag)}</span>` : "";
-    return `<li class="cr__m cr__m--${esc(role)}${flags}">${role === "assistant" ? `<span class="cr__av">${W.logo("claude")}</span>` : ""}<span class="cb__col"><span class="cr__txt">${rich(m.text || "")}</span>${ver || tag ? `<span class="cb__meta">${m.edited ? W.icon("doc") : ""}${ver}${tag}</span>` : ""}</span></li>`;
+    const bar = m.bar ? `<span class="cb__bar">${m.bar.map((k) => ctrlBtn(k, k === m.barHot)).join("")}</span>` : "";
+    const edit = m.editBtn ? `<span class="cb__bar cb__bar--user">${ctrlBtn("edit", m.editBtn === "hot")}</span>` : "";
+    const saveRow = m.saving ? `<span class="cb__save"><i>Cancel</i><i class="on">Save</i></span>` : "";
+    return `<li class="cr__m cr__m--${esc(role)}${flags}">${role === "assistant" ? `<span class="cr__av">${W.logo("claude")}</span>` : ""}<span class="cb__col"><span class="cr__txt">${rich(m.text || "")}</span>${saveRow}${ver || tag || bar || edit ? `<span class="cb__meta">${edit}${m.edited ? W.icon("doc") : ""}${ver}${bar}${tag}</span>` : ""}</span></li>`;
   };
   W.layouts.chatBranches = {
     render(d) {
@@ -690,8 +705,9 @@
         ${head(d)}
         <div class="cr__body">
           <div class="cr__win rv">
-            <div class="cr__bar0"><i></i><i></i><i></i><span>${esc(d.window || "Claude")}</span><small class="cb__state"></small></div>
-            <div class="cb__stack">${states.map((s, i) => `<ol class="cr__list cb__list" data-s="${i}">${(s.messages || []).map(miniMsg).join("")}</ol>`).join("")}</div>
+            <div class="cr__bar0"><i></i><i></i><i></i><span class="cb__wt">${esc(d.window || "Claude")}</span><small class="cb__state"></small></div>
+            <div class="cb__stack">${states.map((s, i) => `<div class="cb__list ${s.app === "code" ? "is-code" : ""}" data-s="${i}"><ol class="cr__list">${(s.messages || []).map(miniMsg).join("")}</ol>
+              ${s.howto ? `<div class="cb__how"><span class="cb__howl">${esc(s.howtoLabel || "How")}</span>${s.howto.map((h, k) => `<span class="cb__step"><i>${k + 1}</i>${rich(h)}</span>`).join("")}</div>` : ""}</div>`).join("")}</div>
           </div>
           <aside class="cb__opts">${opts
             .map((o, i) => `<button class="cb__opt card ${o.tone === "avoid" ? "is-avoid" : ""}" data-i="${i + 1}" data-build="${i + 1}">
@@ -708,6 +724,7 @@
       const lists = [...el.querySelectorAll(".cb__list")];
       const btns = [...el.querySelectorAll(".cb__opt")];
       const state = el.querySelector(".cb__state");
+      const wt = el.querySelector(".cb__wt");
       let cur = -1;
       const show = (i, animate) => {
         if (i === cur) return;
@@ -716,10 +733,14 @@
           const on = j === i;
           l.classList.toggle("is-on", on);
           // opacity only: an inline visibility:visible would show through the hidden lists and slides
-          if (on && animate && !RM()) g.fromTo(l.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" });
-          else g.set(l.children, { clearProps: "opacity,transform,visibility" });
+          const items = l.querySelectorAll(".cr__list > li, .cb__how");
+          if (on && animate && !RM()) g.fromTo(items, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" });
+          else g.set(items, { clearProps: "opacity,transform,visibility" });
         });
         btns.forEach((b) => b.classList.toggle("is-sel", +b.dataset.i === i));
+        const st = i ? opts[i - 1] : d;
+        wt.textContent = (st && st.window) || d.window || "Claude";
+        el.querySelector(".cr__win").classList.toggle("is-code", !!(st && st.app === "code"));
         state.textContent = i ? (opts[i - 1].label || opts[i - 1].title || "").replace(/<[^>]+>/g, "") : (d.startLabel || "Where we are");
       };
       btns.forEach((b) => (b.onclick = (e) => { e.stopPropagation(); show(+b.dataset.i, true); }));

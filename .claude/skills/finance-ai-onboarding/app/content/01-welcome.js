@@ -125,11 +125,10 @@ WORKSHOP.chapter({
       notes: [
         "Press → to step through four ways to respond to a weak answer, or click any card. The window on the left shows what the conversation, and so the context, looks like after each one.",
         "1, pile on corrections: the most common habit. Every correction and every bad draft stays in the window. You pay to re-read them on every step, and the model keeps being pulled towards the first framing.",
-        "2, retry: Claude answers the same prompt again. Fine when the answer was a wobble. Useless when the prompt was the problem, because you get a different version of the same vague answer.",
-        "3, edit your message: change the prompt and resend it. The weak answer drops out of the context, and the arrows let you switch back to the earlier version. This is the habit to build.",
-        "4, branch from a good point: edit an earlier message, and the conversation continues from there on a new branch. Use it when a long chat went fine for a while and then took a wrong turn.",
-        "For awareness: in Claude Code, Esc twice (or /rewind) rolls the conversation back to an earlier prompt, and /branch tries a different direction while keeping the original.",
-        "VERIFY the retry, edit and version-arrow controls in the current Claude apps before each delivery."
+        "2, retry: hover the answer and click the ↻ Retry button underneath it. Claude answers the same prompt again, and ‹ 2 / 2 › lets you flick between the answers. Fine for a wobble; useless when the prompt was the problem.",
+        "3, edit your message: hover your own message and click ✎ Edit, rewrite it, then Save. The weak answer drops out of the context and ‹ › switches back to the earlier version. This is the habit to build. You can do this on an earlier message too, which is the closest the Claude apps get to branching.",
+        "4, branch: Claude Code only. Press Esc twice (or type /rewind) to pick an earlier prompt and carry on from there; /branch tries a different direction while keeping the original conversation. Mention it for awareness: participants won't use Claude Code in the workshops.",
+        "VERIFY the button names and positions in the current Claude apps, and the Claude Code commands, before each delivery."
       ],
       data: {
         eyebrow: "Getting it right",
@@ -137,8 +136,8 @@ WORKSHOP.chapter({
         window: "Claude · March commentary",
         startLabel: "A weak first answer",
         messages: [
-          { role: "user", text: "Write up the variances for March." },
-          { role: "assistant", text: "Overall, March was a positive month. Revenue increased compared with the prior period and some expense lines changed. Margins remained broadly stable…", tag: "Vague: no figures, no drivers" }
+          { role: "user", text: "Write up the variances for March.", editBtn: true },
+          { role: "assistant", text: "Overall, March was a positive month. Revenue increased compared with the prior period and some expense lines changed. Margins remained broadly stable…", bar: ["copy", "up", "down", "retry"], tag: "Vague: no figures, no drivers" }
         ],
         options: [
           {
@@ -146,6 +145,7 @@ WORKSHOP.chapter({
             title: "Pile on corrections",
             body: "Reply “no, more detail”, then “compare to last March”, then “only big lines”…",
             effect: "Every bad draft stays in the window. You pay to re-read it all, and it keeps steering.",
+            howto: ["Type another correction in the reply box", "Send", "Repeat…"], howtoLabel: "What people do",
             messages: [
               { role: "user", text: "Write up the variances for March." },
               { role: "assistant", text: "Overall, March was a positive month. Revenue increased…", tag: "Still in context" },
@@ -158,35 +158,40 @@ WORKSHOP.chapter({
           {
             label: "Retry", icon: "arrow",
             title: "Retry",
-            body: "Ask for a new answer to the same prompt.",
+            body: "The <b>↻ Retry</b> button under Claude's answer asks for a new answer to the same prompt.",
             effect: "Good for a one-off wobble. A vague prompt just gets a different vague answer.",
+            howto: ["Hover Claude's answer", "Click <b>↻ Retry</b>", "Use <b>‹ ›</b> to compare answers"],
             messages: [
               { role: "user", text: "Write up the variances for March." },
-              { role: "assistant", text: "March results were mixed. Revenue was up on February, while several cost lines moved…", ver: "2 / 2", hot: true }
+              { role: "assistant", text: "March results were mixed. Revenue was up on February, while several cost lines moved…", ver: "2 / 2", verHot: true, bar: ["copy", "up", "down", "retry"], barHot: "retry", hot: true }
             ]
           },
           {
             label: "Edit your message", icon: "doc",
             title: "Edit your message",
-            body: "Improve the prompt and resend it.",
+            body: "The <b>✎ Edit</b> button on your own message lets you improve the prompt and resend it.",
             effect: "The weak answer leaves the context. The arrows let you go back to the earlier version.",
+            howto: ["Hover your message", "Click <b>✎ Edit</b>", "Rewrite it and click <b>Save</b>", "<b>‹ ›</b> switches back"],
             messages: [
-              { role: "user", text: "Draft March variance commentary for the Kōwhai board pack. Compare with last March. Lines over $50k only, one sentence each with the driver. Flag anything you can't explain.", ver: "2 / 2", edited: true, hot: true },
-              { role: "assistant", text: "Revenue +$520k (12%): Hollis contract from January. Freight +$148k (31%): fuel surcharges. Consulting +$62k: no driver found in the GL, please confirm.", hot: true }
+              { role: "user", text: "Draft March variance commentary for the Kōwhai board pack. Compare with last March. Lines over $50k only, one sentence each with the driver. Flag anything you can't explain.", saving: true, editBtn: "hot", ver: "2 / 2", verHot: true, edited: true, hot: true },
+              { role: "assistant", text: "Revenue +$520k (12%): Hollis contract from January. Freight +$148k (31%): fuel surcharges. Consulting +$62k: no driver found in the GL, please confirm.", bar: ["copy", "up", "down", "retry"], hot: true }
             ]
           },
           {
-            label: "Branch from a good point", icon: "flow",
-            title: "Branch from a good point",
-            body: "Edit an earlier message to carry on from there.",
-            effect: "Everything after that point stays on the old branch, out of the context.",
+            label: "Branch · Claude Code only", icon: "flow",
+            title: "Branch <small>· Claude Code only</small>",
+            body: "Go back to an earlier prompt and carry on from there, or fork the conversation to try another direction.",
+            effect: "Not in the Claude apps. There, editing an earlier message is the closest equivalent.",
+            app: "code", window: "Claude Code · board-pack",
+            howto: ["Press <b>Esc</b> <b>Esc</b> or type <b>/rewind</b>", "Pick the prompt to go back to", "Or type <b>/branch</b> to keep the original"],
             messages: [
-              { role: "user", text: "Draft March variance commentary for the board pack…" },
-              { role: "assistant", text: "Revenue +$520k (12%): Hollis contract… (good draft)" },
-              { role: "user", text: "Try it against budget instead.", out: true, tag: "Old branch" },
-              { role: "assistant", text: "Against budget, revenue is…", out: true, tag: "Old branch" },
-              { role: "user", text: "Keep last March as the comparison and cut it to five lines for the CFO.", ver: "2 / 2", edited: true, hot: true },
-              { role: "assistant", text: "Five lines, against last March: Revenue +$520k (12%), Hollis contract…", hot: true }
+              { role: "cmd", text: "Draft March variance commentary for the board pack, against last March" },
+              { role: "out", text: "Revenue +$520k (12%): Hollis contract… (good draft)" },
+              { role: "cmd", text: "Try it against budget instead", out: true },
+              { role: "out", text: "Against budget, revenue is…", out: true, tag: "Wrong turn" },
+              { role: "menu", title: "Rewind · go back to before…", sel: 1, items: ["Draft March variance commentary for the board pack…", "Try it against budget instead"], hint: "↑↓ to choose · Enter to rewind" },
+              { role: "cmd", text: "Keep last March and cut it to five lines for the CFO", hot: true },
+              { role: "out", text: "Five lines, against last March: Revenue +$520k (12%), Hollis contract…", hot: true }
             ]
           }
         ],
