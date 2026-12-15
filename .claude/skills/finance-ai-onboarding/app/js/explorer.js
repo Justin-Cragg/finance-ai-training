@@ -142,7 +142,7 @@
         <p><strong>${esc(lens.label)}</strong>${lens.products ? ` · ${esc(lens.products)}` : ""}</p>
         ${lens.blurb ? `<p class="micro muted">${esc(lens.blurb)}</p>` : ""}
       </div>` : ""}
-      <p class="micro muted ap__hint">${esc(S.L.hint)}${S.lenses.length ? " Switch the view above." : ""}</p>`;
+      <p class="micro muted ap__hint">${esc(S.L.hint)}${S.lenses.length > 1 ? " Switch the view above." : ""}</p>`;
   }
 
   function panelPart(A, S, p, lensId) {
@@ -160,7 +160,7 @@
       ${p.sources ? `<div class="ap__src"><span class="micro">${esc(S.L.sourcesTag)}</span><div>${p.sources.map((x) => `<span>${rich(x)}</span>`).join("")}</div></div>` : ""}
       ${hasDemo ? `<div class="ap__demo">${media}<span class="ap__demo-tag micro">${esc(S.L.demoTag)}</span></div>` : ""}
       ${p.example ? `<div class="ap__ex"><span class="micro">${esc(S.L.exampleTag)}</span><p>${rich(p.example)}</p></div>` : ""}
-      ${S.lenses.length ? `<div class="ap__terms" style="--lenses:${S.lenses.length}">${S.lenses
+      ${S.lenses.length > 1 ? `<div class="ap__terms" style="--lenses:${S.lenses.length}">${S.lenses
         .map((pl) => `<div class="ap__term ${pl.id === lensId ? "is-current" : ""}" data-plat="${esc(pl.id)}">
           ${pl.logos ? `<div class="logo-row">${W.logos(pl.logos, "logo--sm")}</div>` : ""}<span class="micro">${esc(pl.label)}</span><p>${esc(p.terms?.[pl.id] || "")}</p></div>`)
         .join("")}</div>` : ""}`;
@@ -180,7 +180,7 @@
             ${eyebrow ? `<p class="eyebrow rv">${rich(eyebrow)}</p>` : ""}
             ${heading ? `<h2 class="h3 anat__title split">${rich(heading)}<span class="dot">.</span></h2>` : ""}
           </div>
-          ${S.lenses.length ? `<div class="seg anat__seg rv" role="tablist" aria-label="${esc(A.lensLabel || "View")}">
+          ${S.lenses.length > 1 ? `<div class="seg anat__seg rv" role="tablist" aria-label="${esc(A.lensLabel || "View")}">
             <span class="seg__thumb"></span>
             ${S.lenses.map((p, i) => `<button role="tab" data-plat="${esc(p.id)}" class="${i === 0 ? "is-on" : ""}">${esc(p.label)}</button>`).join("")}
           </div>` : ""}

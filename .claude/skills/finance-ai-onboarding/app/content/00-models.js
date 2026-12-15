@@ -78,12 +78,14 @@ WORKSHOP.demoLib = {
 WORKSHOP.model("agent", {
   aria: "A large language model at the centre, surrounded by knowledge, memory, tools, skills and plugins",
   lensLabel: "Platform",
+  // Microsoft views only when the Microsoft module is on (config.chapters.microsoft)
   lenses: [
     { id: "claude", label: "Claude", products: "Chat · Projects · Cowork", logos: ["claude"], blurb: "Anthropic's assistant. You configure it with Projects, connectors, skills and plugins rather than code." },
+  ].concat(!WORKSHOP.on("microsoft") ? [] : [
     { id: "m365", label: "Microsoft 365 Copilot", products: "Copilot in Teams, Outlook, Excel", logos: ["copilot"], blurb: "Copilot inside the Microsoft 365 apps, grounded in your mail, files and meetings." },
     { id: "studio", label: "Copilot Studio", products: "Low-code agent builder", logos: ["copilot-studio"], blurb: "Build agents visually on the Power Platform, with connectors, flows and Teams publishing." },
     { id: "foundry", label: "Microsoft Foundry", products: "Pro-code agent platform", logos: ["foundry"], blurb: "Engineered agents in code on Azure, for when you need full control." }
-  ],
+  ]),
   labels: {
     eyebrow: "Anatomy of an agent",
     heading: "Dissecting an agent",
@@ -94,7 +96,7 @@ WORKSHOP.model("agent", {
     demoTag: "In Claude",
     sourcesTag: "In Claude it comes from",
     lensCaption: "Shown as",
-    hint: "Press → to dissect each part, or click one. Switch platform above."
+    hint: "Press → to dissect each part, or click one."
   },
   overview: {
     eyebrow: "How an agent works",

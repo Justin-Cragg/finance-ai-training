@@ -26,9 +26,12 @@ window.WORKSHOP_CONFIG = {
     netsuiteMcp:   { type: "mp4", src: "", poster: "" }    // NetSuite module: Claude querying NetSuite through MCP
   },
 
-  /* Switch modules per delivery. The NetSuite module is for client deliveries and is off by default;
-     for a NetSuite client turn it on and usually turn `microsoft` off. */
+  /* Switch modules per delivery. This is a Claude-only training for now: `microsoft` (M8 Copilot and
+     Copilot Studio) is off, which also drops the Microsoft platform views in the anatomy, the
+     "same parts, different packaging" slide and the Copilot Studio lines in the capstone. Set it to true
+     for a Copilot version. The NetSuite module is for client deliveries and is off by default. */
   chapters: {
+    microsoft: false,
     netsuite: false
   },
 

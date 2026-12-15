@@ -45,7 +45,8 @@
       const list = [];
       if (ch.opener !== false)
         list.push({ layout: "chapter", title: ch.title, theme: ch.openerTheme || "dark", notes: ch.openerNotes, data: {} });
-      list.push(...(ch.slides || []));
+      // A slide with `requires: "<chapter id>"` is dropped when that chapter is switched off in config.chapters
+      list.push(...(ch.slides || []).filter((sl) => sl && (!sl.requires || on[sl.requires] !== false)));
       ch._count = list.length;
       ch._start = S.slides.length;
       list.forEach((def, si) => S.slides.push({ def, ch, ci, si }));

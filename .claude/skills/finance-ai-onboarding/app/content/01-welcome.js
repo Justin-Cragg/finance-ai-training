@@ -31,7 +31,7 @@ WORKSHOP.chapter({
       layout: "agenda",
       title: "Two days",
       theme: "dark",
-      notes: "Day 1 is understanding and the core Claude toolkit (M1 to M5). Day 2 is automation, Microsoft, design and controls, and the capstone build. Click any row to jump to it.",
+      notes: "Day 1 is understanding and the core Claude toolkit (M1 to M5). Day 2 is plugins, automation, design and controls, and the capstone build. Click any row to jump to it.",
       data: { eyebrow: "Two days", heading: "From how it works to building your own." }
     },
     {

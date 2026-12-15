@@ -73,7 +73,7 @@ WORKSHOP.chapter({
           "The problem, in one sentence.",
           "A live run on one test case.",
           "Your test results, and what you fixed.",
-          "Your controls, and the Copilot Studio equivalent."
+          WORKSHOP.on("microsoft") ? "Your controls, and the Copilot Studio equivalent." : "Your controls, and where a person checks the work."
         ],
         success: ["Every team demos a working run", "Every team shows test results"],
         materials: ["Your agent and test log"]

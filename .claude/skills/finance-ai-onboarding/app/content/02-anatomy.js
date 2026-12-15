@@ -26,13 +26,14 @@ WORKSHOP.chapter({
         "Press → to move from the overview to the core, then each part. Click any part to jump to it; Esc returns to the overview.",
         "Each part shows where it comes from in Claude (the chips) and a recreation of what it looks like in the app, looping on the right. Talk over the screen: point at the highlighted file, connector or memory as Claude uses it.",
         "The screens are recreations with Kōwhai sample data, not recordings. To use a real capture, set media on the part in content/00-models.js.",
-        "Use the platform switcher (top right) to show what each part is called in Claude, Microsoft 365 Copilot, Copilot Studio and Foundry.",
+        "With the Microsoft module on, a platform switcher (top right) shows what each part is called in Microsoft 365 Copilot, Copilot Studio and Foundry. In the Claude-only version it is hidden.",
         "VERIFY the platform terms before each delivery; they change often."
       ],
       data: { model: "agent" }
     },
     {
       layout: "explorerMap",
+      requires: "microsoft",
       title: "Same parts, different packaging",
       theme: "light",
       notes: "Each → reveals one platform column. Point out that the left-hand column never changes; only the names do. VERIFY the terms.",

@@ -123,7 +123,7 @@ WORKSHOP.chapter({
       theme: "light",
       notes: [
         "Teams of three. Use-case cards are in the workbook; teams may bring their own.",
-        "Built in Claude (skill, connector, artifact), using the mock ERP server where needed. The canvas includes how the agent would look in Copilot Studio.",
+        "Built in Claude (skill, connector, artifact), using the mock ERP server where needed. With the Microsoft module on, the canvas also covers how the agent would look in Copilot Studio.",
         "Timings: 15 design, 75 build, 25 test with the test pack, 20 prepare the 3-minute showcase. Floor coaches call each phase."
       ],
       data: {
@@ -138,7 +138,7 @@ WORKSHOP.chapter({
           "25 min · Run the test pack. Fix the top two failures.",
           "20 min · Prepare a 3-minute showcase: problem, demo, test results, controls."
         ],
-        success: ["The agent runs end to end on a test case", "At least 8 of 10 test cases pass", "Canvas shows guardrails and checkpoints", "One slide on the Copilot Studio equivalent"],
+        success: ["The agent runs end to end on a test case", "At least 8 of 10 test cases pass", "Canvas shows guardrails and checkpoints"].concat(WORKSHOP.on("microsoft") ? ["One slide on the Copilot Studio equivalent"] : []),
         materials: ["Use-case cards", "Agent design canvas", "Test pack", "Mock ERP MCP server"]
       }
     }

@@ -7,6 +7,8 @@
 
   /** Content files call WORKSHOP.chapter({...}) to register a chapter. */
   W.chapter = (def) => W.chapters.push(def);
+  /** True unless config.chapters switches this id off. Content can use it to drop Microsoft-only lines: WORKSHOP.on("microsoft"). */
+  W.on = (id) => (W.config.chapters || {})[id] !== false;
 
   /** Shared data models (used by the explorer, explorerMap, diagram tags and compare icon rows).
    *  Register once:  WORKSHOP.model("agent", { core, parts, lenses, … })
