@@ -14,7 +14,8 @@ WORKSHOP.chapter({
       title: "Where Claude lives",
       theme: "dark",
       notes: [
-        "Click a surface to zoom into it; Esc or the breadcrumb zooms back out.",
+        "Click a surface to open it: the cards move up and a recreation of that surface plays below. Click it again to close. Under Claude in your apps, pick Excel, PowerPoint or Chrome.",
+        "The screens are recreations with Kōwhai sample data, not recordings. Set media on a card to use a real capture.",
         "Spend most time on the apps and Cowork. Claude Code gets its own comparison on the next slide.",
         "VERIFY product names and plan availability before each delivery; they change often."
       ],
@@ -24,14 +25,69 @@ WORKSHOP.chapter({
         root: {
           title: "Claude",
           children: [
-            { title: "Claude apps", sub: "Web, desktop and mobile", icon: "app", body: "The everyday way in: chat, Projects, artifacts, connectors and research, the same on every device.", points: ["Chats for one-off questions", "Projects for standing context", "Artifacts for documents, pages and tools", "Connectors to your other systems"], children: [
-              { title: "Chat", sub: "Ask, draft, analyse", icon: "llm", body: "A single conversation. Upload files, ask questions, iterate on a draft." },
-              { title: "Projects", sub: "Standing context", icon: "knowledge", body: "Shared instructions and files that every chat in the Project starts with. One per engagement or workstream." },
-              { title: "Artifacts", sub: "Things you can keep", icon: "doc", body: "Documents, dashboards, decks and small apps that Claude builds beside the chat and you can share." }
-            ] },
-            { title: "Cowork", sub: "Claude working on your computer", icon: "team", body: "An agent in the desktop app that works through multi-step tasks on your files and apps, checking in before anything important.", points: ["Works in folders you choose", "Runs longer tasks in the background", "Uses skills, plugins and connectors", "Can run on a schedule"] },
-            { title: "Claude in your apps", sub: "Excel, PowerPoint, Chrome", icon: "tools", body: "Claude inside the tools finance already uses: analysing a workbook in Excel, building slides in PowerPoint, or acting in the browser.", points: ["Excel: explain, build and check models", "PowerPoint: draft and restyle decks", "Chrome: read pages and fill forms"] },
-            { title: "Claude Code", sub: "For building software", icon: "flow", body: "A coding agent for developers, in the terminal, IDE and web. Powerful, but built for people who read and change code.", points: ["Reads and edits whole code bases", "Runs commands and tests", "The engine behind many agent builds"] }
+            { title: "Claude apps", sub: "Web, desktop and mobile", icon: "app", body: "The everyday way in: chat, Projects, artifacts and connectors, the same on every device.", points: ["Chats for one-off questions", "Projects for standing context", "Artifacts for documents, pages and tools", "Connectors to your other systems"],
+              demo: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March AP ageing", steps: [
+                { user: "Summarise March AP ageing for the controller.", files: ["AP_ageing_Mar.xlsx"] },
+                { tool: "Analysed AP_ageing_Mar.xlsx", kind: "code", result: "312 open bills" },
+                { say: "Overdue past 60 days is <strong>$154k across 48 bills</strong>. Two suppliers make up 40% of it.", table: { cols: ["Bucket", "$k", "Bills"], rows: [["Current", "842", "201"], ["31–60 days", "214", "63"], ["61–90 days", "96", "31"], ["90+ days", "58", "17"]] } }
+              ] },
+              children: [
+                { title: "Chat", icon: "llm", body: "A single conversation. Upload files, ask questions, iterate on a draft." },
+                { title: "Projects", icon: "knowledge", body: "Shared instructions and files that every chat in the Project starts with. One per client, entity or workstream." },
+                { title: "Artifacts", icon: "doc", body: "Documents, dashboards, decks and small apps that Claude builds beside the chat and you can share." }
+              ] },
+            { title: "Cowork", sub: "Claude working on your computer", icon: "team", body: "An agent in the desktop app that works through multi-step tasks on your files and apps, and checks in before anything important.", points: ["Works in folders you choose", "Runs longer tasks while you do something else", "Uses skills, plugins and connectors", "Can run on a schedule"],
+              demo: { type: "screen", app: "cowork", title: "Claude · Cowork", crumb: "Cowork", chatTitle: "March supplier invoices",
+                pane: { kind: "progress", title: "Progress", items: [{ k: "c1", text: "Read the invoices in Supplier invoices/March" }, { k: "c2", text: "Match each one to its PO in the ERP" }, { k: "c3", text: "File them by supplier" }, { k: "c4", text: "Build the summary with exceptions" }],
+                  filesTitle: "Output", files: [{ k: "f1", name: "Invoice summary – March.xlsx", meta: "23 invoices", hidden: true }, { k: "f2", name: "Exceptions.md", meta: "3 to review", hidden: true }] },
+                steps: [
+                  { user: "Go through my March supplier invoices, match them to POs, file them by supplier and give me a summary with exceptions." },
+                  { tool: "Read 23 PDFs", kind: "file", sub: "Supplier invoices/March", tick: "c1" },
+                  { tool: "ERP · get_purchase_order × 23", kind: "connector", result: "20 matched · 3 exceptions", tick: "c2" },
+                  { approve: "Move 23 files into supplier folders?", sub: "Supplier invoices/March → by supplier" },
+                  { tool: "Moved 23 files", kind: "file", tick: "c3" },
+                  { tool: "Created Invoice summary – March.xlsx", kind: "code", tick: "c4", show: ["f1", "f2"] },
+                  { say: "Done. <strong>20 invoices</strong> match their POs. <strong>3 need a look</strong>: two price differences and one with no PO." }
+                ] } },
+            { title: "Claude in your apps", sub: "Excel, PowerPoint, Chrome", icon: "tools", body: "Claude inside the tools finance already uses. Pick an app below to see it.", points: ["Works on the file or page you have open", "You see every change it makes"],
+              children: [
+                { title: "Excel", icon: "doc", body: "Explain a workbook, build formulas and check models, in a side panel next to your sheet.", points: ["Changes are real formulas you can audit"],
+                  demo: { type: "screen", app: "excel", title: "Kōwhai_opex_Mar.xlsx · Excel",
+                    pane: { kind: "sheet", file: "Kōwhai_opex_Mar.xlsx", formula: "=D3/C3", cols: ["Account ($k)", "Mar", "Budget", "Var", "Var %"], rows: [["Wages", "412", "398"], ["Freight", "168", "120"], ["Rent", "84", "86"], ["IT", "61", "48"], ["Travel", "22", "30"]] },
+                    steps: [
+                      { user: "Add a variance and variance % column, and flag anything over 10%." },
+                      { tool: "Edited D2:E6", kind: "code", sub: "=B2-C2 · =D2/C2" },
+                      { fill: [[0, 3, "14"], [0, 4, "3.5%"], [1, 3, "48"], [1, 4, "40.0%", "flag"], [2, 3, "-2"], [2, 4, "-2.3%"], [3, 3, "13"], [3, 4, "27.1%", "flag"], [4, 3, "-8"], [4, 4, "-26.7%", "flag"]] },
+                      { say: "Added Var and Var % as formulas. <strong>Freight, IT and Travel</strong> are over 10%, highlighted." }
+                    ] } },
+                { title: "PowerPoint", icon: "app", body: "Draft slides from your notes, or restyle a deck into the house template.", points: ["Builds on your slide master"],
+                  demo: { type: "screen", app: "powerpoint", title: "Board pack – March.pptx · PowerPoint",
+                    pane: { kind: "slide", thumbs: 5, current: 3, items: [{ k: "t", kind: "title", text: "March: revenue up 12%, margin down 1.2 pts", hidden: true }, { k: "b", kind: "bars", bars: [{ label: "Revenue", value: "+$520k", n: 520 }, { label: "Freight", value: "+$148k", n: 148 }, { label: "Wages", value: "+$96k", n: 96 }], hidden: true }, { k: "n", text: "Freight is the one to watch: volume and fuel both up.", hidden: true }] },
+                    steps: [
+                      { user: "Turn the flux summary into one board slide." },
+                      { tool: "Read Flux commentary – March.docx", kind: "file" },
+                      { show: "t", wait: 0.6 }, { show: "b", wait: 0.6 }, { show: "n", wait: 0.4 },
+                      { say: "Added as slide 3, in your template." }
+                    ] } },
+                { title: "Chrome", icon: "search", body: "Read pages and fill in forms in the browser, for systems with no connector.", points: ["It asks before submitting anything"],
+                  demo: { type: "screen", app: "browser", title: "Expenses · Chrome",
+                    pane: { kind: "page", url: "expenses.kowhai.example/new-claim", title: "New expense claim", button: "Submit", fields: [{ k: "m", label: "Merchant", value: "Harbourside Bistro" }, { k: "d", label: "Date", value: "12 March" }, { k: "a", label: "Amount", value: "$240.00" }, { k: "c", label: "Category", value: "Client entertainment" }, { k: "cc", label: "Cost centre", value: "4410" }] },
+                    steps: [
+                      { user: "Fill in this expense claim from the receipt.", files: ["receipt.jpg"] },
+                      { tool: "Read receipt.jpg", kind: "file" },
+                      { type: ["m", "d", "a", "c", "cc"] },
+                      { say: "Filled in. I haven't submitted it: check the cost centre, then press Submit." }
+                    ] } }
+              ] },
+            { title: "Claude Code", sub: "For building software", icon: "flow", body: "A coding agent for developers, in the terminal, IDE and web. Powerful, but built for people who read and change code.", points: ["Reads and edits whole code bases", "Runs commands and tests", "The engine behind many agent builds"],
+              demo: { type: "screen", app: "terminal", title: "claude · bank-recs", steps: [
+                { cmd: "Build a script that matches the bank CSV to the ledger export and lists exceptions" },
+                { tool: "Write match_bank.py", kind: "code" },
+                { tool: "Write test_match_bank.py", kind: "code" },
+                { tool: "Run pytest", kind: "code", result: "6 passed" },
+                { out: "Matched 1,184 of 1,201 lines · 17 exceptions → exceptions.csv" },
+                { say: "Done. The script and its tests are in the repo; exceptions.csv lists the 17 unmatched lines." }
+              ] } }
           ]
         }
       }
@@ -89,7 +145,7 @@ WORKSHOP.chapter({
       title: "What every chat starts with",
       theme: "dark",
       notes: [
-        "Click each layer to open it. Walk them in order: these are what Claude can bring to a chat before you type a word.",
+        "Click each card to open it: a recreation shows that layer at work. Walk them in order: these are what Claude can bring to a chat before you type a word.",
         "Key distinction: some layers are loaded every time (preferences, Project instructions); others are pulled in only when relevant (memory, large Project files, the full text of a skill). Everything that is loaded still uses the context window from module 1, so keep instructions tight.",
         "Rule of thumb for the room: chats for tasks, Projects for context, skills for procedures.",
         "VERIFY settings names and plan availability: memory and chat search are controlled by owners on Team and Enterprise plans, and a new version of Projects is in beta."
@@ -102,11 +158,15 @@ WORKSHOP.chapter({
           title: "A new chat",
           columns: 5,
           children: [
-            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions.", points: ["Set once in Settings", "Applies to every chat", "About you, not a client"] },
-            { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"] },
-            { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one client or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per client or workstream"] },
-            { title: "Skills", sub: "Descriptions only, until needed", icon: "skills", body: "How specific tasks are done. Claude sees each skill's name and description, and opens the full skill only when the task comes up.", points: ["Work anywhere, not tied to a Project", "Covered in depth in module 5"] },
-            { title: "Your message", sub: "The task", icon: "llm", body: "Now the prompt only needs the task itself. “Draft March commentary” is enough when everything else is already set up.", points: ["Shorter prompts", "More consistent answers"] }
+            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions.", points: ["Set once in Settings", "Applies to every chat", "About you, not a client"],
+              demo: { type: "screen", app: "claude", chatTitle: "Freight note", pane: { kind: "memory", title: "Settings · Your preferences", lede: "Claude considers these in every chat.", items: [{ k: "p1", text: "NZ English. Amounts in NZD thousands." }, { k: "p2", text: "Tables over long prose." }, { k: "p3", text: "Flag any assumption you make." }] },
+                steps: [{ user: "Quick note on the freight variance for my manager." }, { tool: "Applied your preferences", kind: "memory", hi: ["p1", "p2", "p3"] }, { say: "Freight is <strong>$48k over budget</strong> (40%). <i>Assumption: the March fuel surcharge continues.</i>", table: { cols: ["$k", "Mar", "Budget", "Var"], rows: [["Freight", "168", "120", "48"]] }, hi: [] }] } },
+            { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"], demo: WORKSHOP.demoLib.memory },
+            { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one client or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per client or workstream"], demo: WORKSHOP.demoLib.knowledge },
+            { title: "Skills", sub: "Descriptions only, until needed", icon: "skills", body: "How specific tasks are done. Claude sees each skill's name and description, and opens the full skill only when the task comes up.", points: ["Work anywhere, not tied to a Project", "Covered in depth in module 5"], demo: WORKSHOP.demoLib.skills },
+            { title: "Your message", sub: "The task", icon: "llm", body: "Now the prompt only needs the task itself. “Draft March commentary” is enough when everything else is already set up.", points: ["Shorter prompts", "More consistent answers"],
+              demo: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March commentary", pane: { kind: "project", name: "Kōwhai · FY27", instructions: "Kōwhai Ltd, NZ. Year end 31 March. Compare to budget and prior year. Board-pack style: short, numbers first.", files: [{ k: "tb", name: "TB_Mar.xlsx" }, { k: "bp", name: "Board pack FY26.pdf" }], memory: "Materiality $50k or 10%." },
+                steps: [{ user: "Draft March commentary." }, { tool: "Read Project instructions", kind: "project", hi: "instructions" }, { tool: "Read TB_Mar.xlsx", kind: "file", hi: "tb" }, { tool: "Using skill · flux-commentary", kind: "skill", hi: "memory" }, { say: "Here's March against budget and last year, in board-pack style: <strong>6 movements</strong> over $50k.", card: { title: "March commentary.docx", sub: "Word document", icon: "doc" }, hi: [] }] } }
           ]
         }
       }
@@ -244,52 +304,83 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
+      layout: "screenDemo",
       title: "What an artifact is",
-      theme: "light",
-      notes: "An artifact is output you can keep, share and keep improving, rather than text in a chat. Show one of each type from the gallery if time allows.",
+      theme: "dark",
+      notes: [
+        "Press → four times. Each prompt produces a different kind of artifact, so the room sees what the word means before the next slide shows how you build one.",
+        "Point at the panel each time: it sits beside the chat, it has a title and a version, and it has its own Share button. That's what makes it an artifact rather than an answer.",
+        "Recreation with Kōwhai sample data, not a recording. VERIFY the artifact panel and share options still look like this."
+      ],
       data: {
         eyebrow: "Artifacts",
         heading: "Answers you can <em>keep and share</em>.",
-        columns: 4,
-        cards: [
-          { icon: "doc", title: "Documents", body: "Memos, policies, working papers and notes that people keep editing." },
-          { icon: "app", title: "Pages and dashboards", body: "Interactive reports with filters and drill-downs, from your data." },
-          { icon: "spark", title: "Decks", body: "Presentations built and restyled from a brief." },
-          { icon: "check", title: "Trackers and tools", body: "Close checklists, calculators and small apps your team can use." }
+        lede: "An artifact is a piece of work Claude builds in a panel beside the chat: a document, dashboard, deck or small tool. You can keep improving it, it keeps every version, and you can share it as a link.",
+        stages: [
+          { label: "Documents", caption: "Memos, policies and notes people keep editing." },
+          { label: "Dashboards", caption: "Interactive reports with filters and drill-downs, from your data." },
+          { label: "Decks", caption: "Slides built from a brief, ready to restyle." },
+          { label: "Trackers and tools", caption: "Close checklists, calculators and small apps your team can use." }
         ],
-        takeaway: "If you'd copy the answer into Word or Excel, <strong>ask for an artifact instead</strong>."
+        takeaway: "If you'd copy the answer into Word or Excel, <strong>ask for an artifact instead</strong>.",
+        screen: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "Month-end",
+          pane: { kind: "artifact", wide: true, versions: [
+            { title: "Freight variance memo", label: "Document", blocks: [{ text: "<b>To:</b> Financial controller · <b>Re:</b> March freight" }, { text: "Freight was <strong>$168k against a $120k budget</strong>, 40% over. Two causes: inbound volume up 18% for the winter range, and the fuel surcharge rising from 9% to 14% in February." }, { text: "<b>Recommendation:</b> reforecast Q1 freight at $150k a month and revisit the carrier contract in May." }] },
+            { title: "Kōwhai flux dashboard", label: "Dashboard", blocks: [{ kpis: [{ label: "Revenue", value: "$4.82m", delta: "+12.1%" }, { label: "Gross margin", value: "38.4%", delta: "-1.2 pts" }, { label: "Opex", value: "$1.96m", delta: "+6.3%" }] }, { title: "Largest movements", bars: [{ label: "Revenue", value: "+$520k", n: 520 }, { label: "Freight", value: "+$148k", n: 148 }, { label: "Wages", value: "+$96k", n: 96 }, { label: "Rent", value: "-$12k", n: -12 }] }] },
+            { title: "March board summary", label: "Deck", blocks: [{ chips: [{ label: "Slide 1 of 3", on: true }, { label: "Slide 2" }, { label: "Slide 3" }] }, { text: "<strong>March: revenue up 12%, margin down 1.2 pts</strong>" }, { bars: [{ label: "Revenue", value: "+$520k", n: 520 }, { label: "Freight", value: "+$148k", n: 148 }] }, { text: "Freight is the one to watch: volume and fuel both up." }] },
+            { title: "March close tracker", label: "Tracker", blocks: [{ chips: [{ label: "Day 3 of 5", on: true }, { label: "9 of 14 done" }] }, { table: { cols: ["Task", "Owner", "Status"], rows: [["Bank reconciliations", "AP", "✓ Done"], ["Contractor accruals", "FA", "✓ Done"], ["Freight accrual", "FA", "Awaiting approval"], ["Flux commentary", "FC", "In progress"], ["Board pack", "FC", "Not started"]] } }] }
+          ] },
+          steps: [
+            { stage: 1, user: "Draft a short memo to the controller on the March freight variance." },
+            { stage: 1, building: true, tool: "Created artifact", kind: "file", sub: "Document" },
+            { stage: 1, built: true, version: 1, say: "Here's the memo. It's in the panel, so you can edit it or ask me to change it.", card: { title: "Freight variance memo", sub: "Document", icon: "doc" } },
+            { stage: 2, user: "Now turn the March and prior-year TBs into a flux dashboard." },
+            { stage: 2, building: true, tool: "Analysed TB_Mar.xlsx, TB_Mar_PY.xlsx", kind: "code", result: "1,240 accounts" },
+            { stage: 2, built: true, version: 2, say: "Dashboard ready: headline movements, then the largest variances.", card: { title: "Kōwhai flux dashboard", sub: "Interactive page", icon: "app" } },
+            { stage: 3, user: "Make it a three-slide board summary." },
+            { stage: 3, building: true, tool: "Created artifact", kind: "file", sub: "Slides" },
+            { stage: 3, built: true, version: 3, say: "Three slides, numbers first.", card: { title: "March board summary", sub: "Slides", icon: "app" } },
+            { stage: 4, user: "Build a close checklist the team can tick off." },
+            { stage: 4, building: true, tool: "Created artifact", kind: "file", sub: "Interactive tool" },
+            { stage: 4, built: true, version: 4, say: "Here's a tracker for the 14 close tasks. Share it and the team can use it.", card: { title: "March close tracker", sub: "Interactive tool", icon: "check" } }
+          ] }
       }
     },
     {
-      layout: "chatReplay",
+      layout: "screenDemo",
       title: "From prompt to dashboard",
       theme: "dark",
       notes: [
-        "Press → to replay. The dashboard on the right builds as the conversation goes.",
-        "Point out the iteration: the first version is good; the second, after one sentence of feedback, is what you'd share. Figures are illustrative (Kōwhai sample data)."
+        "Press → for each stage. Describe: one prompt with the TBs builds v1. Refine: one sentence of feedback turns v1 into v2 in front of them; v1 stays in the version history. Share: the Share button gives a link.",
+        "Land the data point on the Share stage: the people you share with see the figures as they were when it was built. It doesn't refresh from the ledger, so next month you re-run it.",
+        "Figures are illustrative (Kōwhai sample data). Recreation, not a recording. VERIFY current sharing options (private, organisation, public link) and plan controls before each delivery."
       ],
       data: {
         eyebrow: "Prompt to artifact",
         heading: "Describe it. <em>Refine it.</em> Share it.",
-        window: "Claude · Kōwhai flux analysis",
-        messages: [
-          { role: "user", text: "Using the March and prior-year TBs in this Project, build me a flux dashboard I can share with the controller." },
-          { role: "tool", tool: "Analyse data", text: "TB_Mar.xlsx, TB_Mar_PY.xlsx", result: "1,240 accounts matched" },
-          { role: "artifact", title: "Kōwhai flux dashboard", text: "Interactive page · v1" },
-          { role: "assistant", text: "Here's v1: headline movements, then the largest variances. Revenue and freight stand out." },
-          { role: "user", text: "Add a materiality filter at $50k and let me click a line to see its accounts." },
-          { role: "artifact", title: "Kōwhai flux dashboard", text: "v2 · materiality filter and drill-down" }
+        stages: [
+          { label: "Describe", caption: "Say what you want and point at the data. Claude builds v1 beside the chat." },
+          { label: "Refine", caption: "Give feedback in a sentence. Claude changes the artifact and keeps v1 in its history." },
+          { label: "Share", caption: "Share it with your team or as a link. People see this version's figures, not live data." }
         ],
-        side: {
-          type: "artifact",
-          title: "Kōwhai flux dashboard",
-          blocks: [
-            { at: 3, kpis: [{ label: "Revenue", value: "$4.82m", delta: "+12.1%" }, { label: "Gross margin", value: "38.4%", delta: "-1.2 pts" }, { label: "Opex", value: "$1.96m", delta: "+6.3%" }] },
-            { at: 3, bars: [{ label: "Revenue", value: "+$520k", pct: 100 }, { label: "Freight", value: "+$148k", pct: 28 }, { label: "Wages", value: "+$96k", pct: 18 }, { label: "Rent", value: "-$12k", pct: 3 }], title: "Largest movements" },
-            { at: 6, text: "<strong>v2:</strong> lines under $50k hidden · click any line to drill to account level" }
-          ]
-        }
+        takeaway: "Iterate in the chat, <strong>share the artifact</strong>.",
+        screen: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "Flux analysis",
+          pane: { kind: "artifact", wide: true,
+            versions: [
+              { title: "Kōwhai flux dashboard", label: "v1", blocks: [{ kpis: [{ label: "Revenue", value: "$4.82m", delta: "+12.1%" }, { label: "Gross margin", value: "38.4%", delta: "-1.2 pts" }, { label: "Opex", value: "$1.96m", delta: "+6.3%" }] }, { title: "Largest movements vs prior year", bars: [{ label: "Revenue", value: "+$520k", n: 520 }, { label: "Freight", value: "+$148k", n: 148 }, { label: "Wages", value: "+$96k", n: 96 }, { label: "Consulting", value: "+$31k", n: 31 }, { label: "Rent", value: "-$12k", n: -12 }] }] },
+              { title: "Kōwhai flux dashboard", label: "v2", blocks: [{ chips: [{ label: "Materiality ≥ $50k", on: true }, { label: "All movements" }] }, { title: "Material movements · click a line to drill in", bars: [{ label: "Revenue", value: "+$520k", n: 520 }, { k: "fr", label: "Freight ▸", value: "+$148k", n: 148 }, { label: "Wages", value: "+$96k", n: 96 }] }, { title: "Freight · by account", table: { cols: ["Account", "Mar", "PY", "Move"], rows: [["6110 Freight inbound", "$412k", "$291k", "+$121k"], ["6120 Freight outbound", "$186k", "$159k", "+$27k"]] } }] }
+            ],
+            share: { title: "Share “Kōwhai flux dashboard”", rows: [{ icon: "user", text: "Private to you until you share it" }, { icon: "team", text: "<b>Kōwhai finance team</b> · can view" }], link: "claude.ai/…/artifacts/kowhai-flux", note: "Viewers see the figures as they were when it was built. It won't refresh from the TB." } },
+          steps: [
+            { stage: 1, user: "Using the March and prior-year TBs, build me a flux dashboard I can share with the controller.", files: ["TB_Mar.xlsx", "TB_Mar_PY.xlsx"] },
+            { stage: 1, building: true, tool: "Analysed data", kind: "code", sub: "TB_Mar.xlsx · TB_Mar_PY.xlsx", result: "1,240 accounts matched" },
+            { stage: 1, built: true, version: 1, say: "Here's v1: headline movements, then the largest variances. Revenue and freight stand out.", card: { title: "Kōwhai flux dashboard", sub: "Interactive page · v1", icon: "app" } },
+            { stage: 2, user: "Hide anything under $50k, and let me click a line to see its accounts." },
+            { stage: 2, building: true, tool: "Edited artifact", kind: "code", sub: "Materiality filter · drill-down" },
+            { stage: 2, built: true, version: 2, hi: "fr", say: "v2 is ready. Lines under $50k are hidden, and clicking Freight shows its accounts. v1 is still in the version history.", card: { title: "Kōwhai flux dashboard", sub: "Interactive page · v2", icon: "app" } },
+            { stage: 3, hi: "sharebtn", wait: 0.8 },
+            { stage: 3, show: "share", wait: 1.5 }
+          ] }
       }
     },
     {

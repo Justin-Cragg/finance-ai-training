@@ -90,6 +90,11 @@
 .ap__hint { margin-top: 4px; }
 .ap__demo { position: relative; height: clamp(150px, calc(22 * var(--vh)), 220px); border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 0%, rgba(134,188,37,.09), transparent 70%), rgba(255,255,255,.02); overflow: hidden; flex: none; }
 .ap__demo > img, .ap__demo > video { width: 100%; height: 100%; object-fit: cover; }
+.ap__src { display: grid; gap: 8px; }
+.ap__src .micro { color: var(--accent-text); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.ap__src > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap__src > div span { font-size: var(--fs-small); padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line-strong); color: var(--fg-2); }
+.ap__demo:has(.dm--screen) { height: 340px; }
 .ap__demo-tag { position: absolute; top: 8px; left: 12px; color: var(--fg-3); letter-spacing: .14em; text-transform: uppercase; z-index: 2; }
 .ap__ex { display: grid; gap: 4px; padding: 10px 14px; border-radius: var(--radius-sm); background: rgba(134,188,37,.07); }
 .ap__ex .micro { color: var(--d-green); letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }

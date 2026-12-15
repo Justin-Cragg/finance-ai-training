@@ -440,90 +440,105 @@
   };
 
   /* =====================================================================
-   * layerZoom: nested boxes; click to zoom the camera into one, Esc to come back
+   * layerZoom: a row of cards; click one and the cards shuffle up into a compact row while its
+   * contents (body, points, sub-tabs for children, and a live demo) open below. Click it again, or Esc, to close.
+   * (The name is kept for compatibility: it used to zoom a camera into nested boxes.)
    * ===================================================================== */
   W.layouts.layerZoom = {
     render(d) {
-      return `
-      <div class="lz">
-        ${head(d)}
-        <nav class="lz__crumbs micro rv"></nav>
-        <div class="lz__view rv"><div class="lz__level"></div></div>
-        <p class="pm__hint micro rv">${esc(d.hint || "Click a layer to zoom in · Esc to zoom out")}</p>
-      </div>`;
-    },
-    mount(el, d) {
-      const view = el.querySelector(".lz__view");
-      const crumbs = el.querySelector(".lz__crumbs");
       const root = d.root || { title: "", children: d.items || [] };
-      let path = [root];
-      const tile = (x, i, built) => `
-        <button class="lz__tile ${x.children ? "has-kids" : ""}" data-i="${i}" ${built ? `data-build="${i + 1}"` : ""}>
+      const kids = root.children || [];
+      const tile = (x, i) => `
+        <button class="lz__tile" data-i="${i}" ${d.build ? `data-build="${i + 1}"` : ""}>
           <span class="lz__tico">${x.logos ? `<span class="logo-row">${W.logos(x.logos)}</span>` : W.icon(x.icon || "app")}</span>
           <b>${rich(x.title)}</b>
           ${x.sub ? `<small>${rich(x.sub)}</small>` : ""}
-          ${x.body && !d.compact ? `<p>${rich(x.body)}</p>` : ""}
-          <span class="lz__zoom">${W.icon("search")}</span>
+          ${x.body && !d.compact ? `<p>${rich(x.teaser || x.body)}</p>` : ""}
+          <span class="lz__zoom">${W.icon("arrow")}</span>
         </button>`;
-      const levelHTML = (node, depth) => {
-        const kids = node.children || [];
-        const intro = depth > 0
-          ? `<div class="lz__intro">
-              <span class="lz__iico">${node.logos ? `<span class="logo-row">${W.logos(node.logos)}</span>` : W.icon(node.icon || "app")}</span>
-              <div><h3 class="h3">${rich(node.title)}</h3>${node.body ? `<p>${rich(node.body)}</p>` : ""}
-              ${node.points ? `<ul class="ipanel__pts">${node.points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}</div>
-            </div>`
-          : "";
-        return `${intro}
-          <div class="lz__frame ${depth ? "" : "is-root"}">
-            ${node.frameLabel || (depth === 0 && root.title) ? `<span class="lz__flabel">${rich(node.frameLabel || root.title)}</span>` : ""}
-            <div class="lz__grid" style="--cols:${node.columns || Math.min(kids.length, depth ? 3 : 4) || 1}">${kids.map((x, i) => tile(x, i, depth === 0 && d.build)).join("")}</div>
+      return `
+      <div class="lz">
+        ${head(d)}
+        <div class="lz__view rv">
+          <div class="lz__frame is-root">
+            ${root.title ? `<span class="lz__flabel">${rich(root.title)}</span>` : ""}
+            <div class="lz__grid" style="--cols:${root.columns || Math.min(kids.length, 4) || 1}">${kids.map(tile).join("")}</div>
+          </div>
+          <section class="lz__stage" aria-live="polite"></section>
+        </div>
+        ${d.takeaway ? `<p class="takeaway lz__take rv">${rich(d.takeaway)}</p>` : ""}
+        <p class="pm__hint micro rv">${esc(d.hint || "Click a card to open it · click it again to close")}</p>
+      </div>`;
+    },
+    mount(el, d) {
+      const lz = el.querySelector(".lz");
+      const stage = el.querySelector(".lz__stage");
+      const tiles = [...el.querySelectorAll(".lz__tile")];
+      const root = d.root || { title: "", children: d.items || [] };
+      const kids = root.children || [];
+      let open = -1, sub = -1, demo = null;
+      const killDemo = () => { if (demo) { demo.kill(); demo = null; } };
+      const media = (x) => x.media
+        ? /\.(mp4|webm)$/i.test(x.media) ? `<video src="${esc(x.media)}" autoplay muted loop playsinline></video>` : `<img src="${esc(x.media)}" alt="${esc(String(x.title || "").replace(/<[^>]+>/g, ""))}">`
+        : "";
+      const hasDemo = (x) => x && (x.media || (x.demo && W.Demos && W.Demos.has(x.demo)));
+      const textHTML = (x) => `
+        <p class="eyebrow">${rich(x.sub || "")}</p>
+        <h3 class="h3 lz__st">${rich(x.title)}</h3>
+        ${x.body ? `<p class="lz__sb">${rich(x.body)}</p>` : ""}
+        ${x.points ? `<ul class="lz__pts">${x.points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}`;
+      const paint = () => {
+        killDemo();
+        const node = kids[open];
+        if (!node) { stage.innerHTML = ""; return; }
+        const ch = node.children || [];
+        const shown = sub >= 0 && ch[sub] ? ch[sub] : node;
+        const demoNode = hasDemo(shown) ? shown : hasDemo(node) ? node : null;
+        stage.innerHTML = `
+          <div class="lz__sgrid ${demoNode ? "has-demo" : ""}">
+            <div class="lz__stext">
+              ${textHTML(node)}
+              ${ch.length ? `<div class="lz__subs">${ch.map((c, i) => `<button class="lz__sub ${i === sub ? "is-on" : ""}" data-sub="${i}">${W.icon(c.icon || "app")}<span>${rich(c.title)}</span></button>`).join("")}</div>
+                ${sub >= 0 && ch[sub] ? `<div class="lz__subbody">${ch[sub].body ? `<p>${rich(ch[sub].body)}</p>` : ""}${ch[sub].points ? `<ul class="lz__pts">${ch[sub].points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}
+                  ${ch[sub].facts ? `<dl class="lz__facts">${ch[sub].facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${rich(f.value)}</dd></div>`).join("")}</dl>` : ""}</div>` : ""}` : ""}
+            </div>
+            ${demoNode ? `<div class="lz__demo">${media(demoNode)}</div>` : ""}
           </div>`;
+        stage.querySelectorAll("[data-sub]").forEach((b) => (b.onclick = () => { sub = +b.dataset.sub === sub && !d.openFirst ? -1 : +b.dataset.sub; paint(); }));
+        if (demoNode && !demoNode.media) demo = W.Demos.run(stage.querySelector(".lz__demo"), demoNode.demo);
+        if (!RM()) g.fromTo(stage.querySelector(".lz__sgrid"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
       };
-      const paintCrumbs = () => {
-        crumbs.innerHTML = path.length > 1
-          ? path.map((p, i) => (i < path.length - 1 ? `<button data-up="${i}">${esc(String(p.title || "Overview").replace(/<[^>]+>/g, ""))}</button><span>›</span>` : `<strong>${esc(String(p.title).replace(/<[^>]+>/g, ""))}</strong>`)).join("")
-          : `<span class="muted">${esc(d.crumbHint || "Overview")}</span>`;
-        crumbs.querySelectorAll("[data-up]").forEach((b) => (b.onclick = () => out(+b.dataset.up)));
+      // FLIP the tiles between the grid and the compact row
+      const flip = (change) => {
+        const before = tiles.map((t) => t.getBoundingClientRect());
+        change();
+        if (RM()) return;
+        const s = W.scale || 1;
+        tiles.forEach((t, i) => {
+          const a = before[i], b = t.getBoundingClientRect();
+          g.fromTo(t, { x: (a.left - b.left) / s, y: (a.top - b.top) / s }, { x: 0, y: 0, duration: 0.6, ease: "power3.out", clearProps: "transform" });
+        });
       };
-      const wire = () => view.querySelectorAll(".lz__tile").forEach((t) => (t.onclick = () => into(+t.dataset.i, t)));
-      const swap = (node, depth, from, dir) => {
-        const lvl = view.querySelector(".lz__level");
-        const next = document.createElement("div");
-        next.className = "lz__level";
-        next.innerHTML = levelHTML(node, depth);
-        if (RM()) { lvl.replaceWith(next); wire(); paintCrumbs(); return; }
-        // Camera: zoom the old level into (or out of) the chosen tile, then bring the new level up
-        const vr = { w: view.clientWidth, h: view.clientHeight };
-        const ox = from ? from.offsetLeft + from.offsetWidth / 2 : vr.w / 2;
-        const oy = from ? from.offsetTop + from.offsetHeight / 2 : vr.h / 2;
-        lvl.style.transformOrigin = `${ox}px ${oy}px`;
-        next.style.position = "absolute"; next.style.inset = "0";
-        view.appendChild(next);
-        g.set(next, { autoAlpha: 0, scale: dir > 0 ? 0.86 : 1.12, transformOrigin: "50% 50%" });
-        const tl = g.timeline({ onComplete: () => { lvl.remove(); next.style.position = ""; next.style.inset = ""; g.set(next, { clearProps: "transform" }); } });
-        tl.to(lvl, { scale: dir > 0 ? 2.6 : 0.6, autoAlpha: 0, duration: 0.75, ease: "power3.in" }, 0);
-        tl.to(next, { autoAlpha: 1, scale: 1, duration: 0.85, ease: "power3.out" }, 0.45);
-        wire(); paintCrumbs();
+      const select = (i) => {
+        if (i === open || i < 0) {
+          killDemo();
+          open = -1; sub = -1;
+          flip(() => { lz.classList.remove("is-open"); tiles.forEach((t) => t.classList.remove("is-on")); stage.innerHTML = ""; });
+          return;
+        }
+        const was = open;
+        open = i; sub = d.openFirst && (kids[i].children || []).length ? 0 : -1;
+        const apply = () => { lz.classList.add("is-open"); tiles.forEach((t, k) => t.classList.toggle("is-on", k === i)); };
+        if (was < 0) flip(apply); else apply();
+        paint();
       };
-      const into = (i, tileEl) => {
-        const node = path[path.length - 1].children[i];
-        if (!node) return;
-        path.push(node);
-        swap(node, path.length - 1, tileEl, 1);
-      };
-      const out = (to) => {
-        if (path.length <= 1) return false;
-        path = path.slice(0, to != null ? to + 1 : path.length - 1);
-        swap(path[path.length - 1], path.length - 1, null, -1);
-        return true;
-      };
-      view.querySelector(".lz__level").innerHTML = levelHTML(root, 0);
-      wire(); paintCrumbs();
+      tiles.forEach((t) => (t.onclick = () => select(+t.dataset.i)));
+      const reset = () => { killDemo(); open = -1; sub = -1; lz.classList.remove("is-open"); tiles.forEach((t) => t.classList.remove("is-on")); stage.innerHTML = ""; };
       return {
-        builds: d.build ? (root.children || []).length : 0,
-        onEnter() { if (path.length > 1) { path = [root]; view.querySelector(".lz__level").innerHTML = levelHTML(root, 0); wire(); paintCrumbs(); } },
-        onEscape() { return out(); }
+        builds: d.build ? kids.length : 0,
+        onEnter() { reset(); },
+        onLeave() { reset(); },
+        onEscape() { if (open < 0) return false; select(-1); return true; }
       };
     }
   };

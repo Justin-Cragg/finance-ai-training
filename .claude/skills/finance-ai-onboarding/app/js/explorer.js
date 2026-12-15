@@ -26,6 +26,7 @@
     foot: "",
     mirror: "",
     demoTag: "In practice",
+    sourcesTag: "Comes from",
     exampleTag: "Example",
     lensCaption: "Shown as",
     hint: "Press → to explore each part, or click one."
@@ -156,6 +157,7 @@
       <h3 class="h2 ap__title">${esc(p.name)}<span class="dot">.</span></h3>
       ${p.definition ? `<p class="ap__def">${rich(p.definition)}</p>` : ""}
       ${p.analogy ? `<blockquote class="ap__analogy">“${rich(p.analogy)}”</blockquote>` : ""}
+      ${p.sources ? `<div class="ap__src"><span class="micro">${esc(S.L.sourcesTag)}</span><div>${p.sources.map((x) => `<span>${rich(x)}</span>`).join("")}</div></div>` : ""}
       ${hasDemo ? `<div class="ap__demo">${media}<span class="ap__demo-tag micro">${esc(S.L.demoTag)}</span></div>` : ""}
       ${p.example ? `<div class="ap__ex"><span class="micro">${esc(S.L.exampleTag)}</span><p>${rich(p.example)}</p></div>` : ""}
       ${S.lenses.length ? `<div class="ap__terms" style="--lenses:${S.lenses.length}">${S.lenses

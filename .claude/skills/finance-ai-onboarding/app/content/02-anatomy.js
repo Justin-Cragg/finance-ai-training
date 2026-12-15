@@ -24,66 +24,12 @@ WORKSHOP.chapter({
       theme: "dark",
       notes: [
         "Press → to move from the overview to the core, then each part. Click any part to jump to it; Esc returns to the overview.",
+        "Each part shows where it comes from in Claude (the chips) and a recreation of what it looks like in the app, looping on the right. Talk over the screen: point at the highlighted file, connector or memory as Claude uses it.",
+        "The screens are recreations with Kōwhai sample data, not recordings. To use a real capture, set media on the part in content/00-models.js.",
         "Use the platform switcher (top right) to show what each part is called in Claude, Microsoft 365 Copilot, Copilot Studio and Foundry.",
         "VERIFY the platform terms before each delivery; they change often."
       ],
       data: { model: "agent" }
-    },
-    {
-      layout: "layerZoom",
-      title: "How the parts work in Claude",
-      theme: "dark",
-      notes: [
-        "The explorer gave the parts in the abstract. This slide shows where each one actually comes from in Claude. Click a part to zoom in, then click any source for a finance example. Esc zooms out.",
-        "Land three points. Knowledge comes from several places, not one: the Project, uploads, connectors and the web. MCP is simply how most connectors deliver tools, so it sits inside Tools. A skill is a folder, not just a file.",
-        "Each source is covered in depth later: Projects and memory in module 3, connectors in 4, skills in 5, plugins in 6.",
-        "VERIFY product names and availability before each delivery."
-      ],
-      data: {
-        eyebrow: "In Claude",
-        heading: "Where each part <em>comes from</em>.",
-        hint: "Click a part, then a source, for a finance example",
-        crumbHint: "Esc to zoom out",
-        root: {
-          title: "An agent in Claude",
-          columns: 5,
-          children: [
-            { title: "Knowledge", sub: "What it can look up", icon: "knowledge", body: "Five places, from standing context to live data.", children: [
-              { title: "Project instructions", sub: "Read in every chat", icon: "doc", body: "The standing brief for every chat in the Project, like a system prompt you write in plain English.", points: ["Example: “Kōwhai, NZ, year end 31 March, materiality $50k”"] },
-              { title: "Project files", sub: "Searched when needed", icon: "knowledge", body: "Documents you add once: TBs, policies, contracts, last year's pack. Large sets are searched rather than read in full.", points: ["Example: the contractor agreement that sets Hollis's rate"] },
-              { title: "Uploads in the chat", sub: "This task only", icon: "doc", body: "A file you attach to one conversation. It's in the window for that chat, and gone in the next.", points: ["Example: this month's bank statement"] },
-              { title: "Connectors", sub: "Live data, your access", icon: "mcp", body: "Read straight from SharePoint, Google Drive or the ERP, as you, with your permissions.", points: ["Example: the latest AP ageing from the ERP"] },
-              { title: "Web search", sub: "Public information", icon: "search", body: "Current public facts, with sources you can check.", points: ["Example: this year's IRD mileage rate"] }
-            ] },
-            { title: "Memory", sub: "What it remembers", icon: "memory", body: "From this chat, to your account, to one Project.", children: [
-              { title: "The conversation", sub: "This chat", icon: "llm", body: "Everything said and shared in this chat, until the context window fills.", points: ["Short-term: keeps one task coherent"] },
-              { title: "Account memory", sub: "Across your chats", icon: "user", body: "What Claude has learned about you: your role, your reports, how you like output.", points: ["Example: “prefers tables, NZ English”"] },
-              { title: "Project memory", sub: "Inside one Project", icon: "knowledge", body: "What Claude has learned while working in one Project. It can be kept separate from everything else.", points: ["Example: “accrue contractors from timesheets, not POs”"] },
-              { title: "Chat search", sub: "On request", icon: "search", body: "Ask Claude to find what you discussed before, and it searches your past chats.", points: ["Example: “what did we agree on the Hollis rate?”"] }
-            ] },
-            { title: "Tools", sub: "What it can do, including MCP", icon: "tools", body: "Built-in tools, plus connectors that arrive over MCP.", children: [
-              { title: "Built-in tools", sub: "Always there", icon: "tools", body: "Web search, running code for calculations and analysis, and creating files such as Excel, Word and PowerPoint.", points: ["Example: recalculating an accrual exactly, rather than in its head"] },
-              { title: "Artifacts", sub: "Things it builds", icon: "app", body: "Dashboards, trackers and small apps built beside the chat, which you can share.", points: ["Example: a flux dashboard with drill-down"] },
-              { title: "Connectors over MCP", sub: "Your systems", icon: "mcp", body: "Each connector is an MCP server that offers tools: run a report, read a record, draft a journal. MCP is the standard plug, so one connector works with any MCP-compatible agent.", points: ["Example: NetSuite's AI Connector", "It acts as the role you sign in with"] },
-              { title: "Browser and computer use", sub: "When there's no connector", icon: "cloud", body: "Claude can work in a web page or an app the way a person does, where no connector exists.", points: ["Example: downloading a statement from a supplier portal", "Slower and riskier: prefer a connector"] }
-            ] },
-            { title: "Skills", sub: "How it does the job", icon: "skills", body: "A folder, not just one file.", children: [
-              { title: "SKILL.md", sub: "The procedure", icon: "doc", body: "Name, description, steps, house style and checks, in plain English. Only the name and description are read until the skill is needed.", points: ["Example: flux-commentary/SKILL.md"] },
-              { title: "Reference files", sub: "Opened when a step needs them", icon: "knowledge", body: "Policies, thresholds and mappings the procedure points to.", points: ["Example: materiality.md, chart-of-accounts mapping"] },
-              { title: "Scripts", sub: "Exact, repeatable work", icon: "tools", body: "Small programs Claude runs rather than doing the maths itself.", points: ["Example: tie_out.py checks totals agree to the TB"] },
-              { title: "Templates and assets", sub: "The output's shape", icon: "app", body: "Files the output is built from, so it looks the same every time.", points: ["Example: the board-pack Word template"] },
-              { title: "Built-in skills", sub: "Ready to use", icon: "spark", body: "Anthropic's own skills for creating and editing Excel, Word, PowerPoint and PDF files.", points: ["Example: a formatted Excel schedule with live formulas"] }
-            ] },
-            { title: "Plugins", sub: "Packaged and controlled", icon: "app", body: "Everything for a job, installed together.", children: [
-              { title: "Skills", sub: "How the work is done", icon: "skills", body: "The procedures the plugin brings.", points: ["Example: flux commentary, accruals"] },
-              { title: "Connectors", sub: "What it can reach", icon: "mcp", body: "The MCP servers its skills need, configured once.", points: ["Example: ERP and document store"] },
-              { title: "Commands", sub: "Shortcuts people type", icon: "arrow", body: "A slash command starts a task with the right context.", points: ["Example: /close-pack"] },
-              { title: "Subagents", sub: "Specialists it can call", icon: "team", body: "Helpers with their own instructions and a fresh context.", points: ["Example: a reviewer that re-checks the preparer's work"] },
-              { title: "Hooks", sub: "Rules that always run", icon: "shield", body: "Automatic checks before or after an action. Not left to the model's judgement.", points: ["Example: block journals over $10k without approval"] }
-            ] }
-          ]
-        }
-      }
     },
     {
       layout: "explorerMap",

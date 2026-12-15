@@ -300,3 +300,23 @@ data: { columns: 3, oneAtATime: false, questions: [ { q: "…", options: ["…",
 3. Record its source in `assets/logos/SOURCES.md`.
 
 The Iconify API (`https://api.iconify.design/logos/<name>.svg`) is a good source.
+
+## Screens (realistic app recreations)
+
+`js/screens.js` recreates an app screen in HTML. Use it as a demo anywhere a `demo` is accepted (explorer parts, layerZoom cards and their children), or as a whole slide with `layout: "screenDemo"`.
+
+```js
+demo: { type: "screen", app: "claude" | "cowork" | "excel" | "browser" | "powerpoint" | "terminal",
+  title, crumb, chatTitle, placeholder, hold,          // hold = seconds before the loop restarts
+  media: "assets/media/x.mp4",                         // optional: a real recording replaces the recreation
+  pane: { kind, wide, hidden, … },                     // the panel beside the chat (or the app itself for excel/browser/powerpoint)
+  steps: [ … ] }
+```
+
+Pane kinds: `project` (name, instructions, files[], connectors[], memory), `memory` (title, lede, items[]), `connectors` (items[] with sub, icon or logo, on), `folder` (title, badge, lines[{ text, depth, dir, note }]), `plugin` (name, by, version, desc, parts[{ label, value, icon }]), `artifact` (versions[{ title, label, blocks[] }], share{ title, rows[], link, note }, empty), `progress` (items[], files[]), `sheet` (file, formula, cols[], rows[][]), `page` (url, title, fields[{ k, label, value }], button), `slide` (thumbs, current, items[{ k, kind: title|bars|text }]). Any pane item can carry `k` (for highlights) and `hidden: true`. Artifact blocks: `{ kpis }`, `{ bars: [{ label, value, n }] }`, `{ table: { cols, rows } }`, `{ chips }`, `{ text }`.
+
+Steps play in order: `{ user, files[] }` types into the composer then sends; `{ tool, kind: tool|connector|skill|memory|file|code|command|subagent|hook|project, sub, result }`; `{ say, table, list, card }`; `{ approve, sub }`; `{ divider }` (starts a "new chat"); `{ cmd }` and `{ out }` (terminal). Pane effects ride on any step or stand alone: `hi: "k" | ["k"] | []`, `show`, `tick`, `press`, `version: n`, `building`, `built`, `type: ["k"]` (types a page field), `fill: [[row, col, value, "flag"|"ok"]]` (sheet cells), `wait: seconds`. In `screenDemo`, give each step a `stage` (1, 2, 3…) and list `stages: [{ label, caption }]`: each → press plays one stage, ← rewinds. Optional `takeaway`.
+
+## layerZoom (click to expand)
+
+Cards sit in a row; clicking one moves them up into a compact row and opens its `body`, `points` and `demo` below. Children become sub-tabs, each with its own `body`, `points`, `facts: [{ label, value }]` and `demo`. `openFirst: true` opens the first child automatically. Optional `takeaway` and `hint`. Click the open card again, or Esc, to close.

@@ -1,4 +1,27 @@
 /* M5 · Skills (105 min, includes W4 Write your own skill). Ends day 1. */
+/* Skill finder helper: one candidate skill, with a recreated screen of it running. */
+function SK(title, folder, body, saves, trap, prompt, ref, script, template, answer) {
+  return {
+    title: title, icon: "skills", body: body,
+    facts: [
+      { label: "In the folder", value: "SKILL.md · references/" + ref[0] + " · scripts/" + script[0] + " · templates/" + template },
+      { label: "Saves", value: saves },
+      { label: "Watch for", value: trap }
+    ],
+    demo: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: title,
+      pane: { kind: "folder", title: folder + "/", badge: "Skill", lines: [
+        { k: "sk", text: "SKILL.md", note: "steps, rules, checks" }, { text: "references/", dir: true }, { k: "ref", text: ref[0], depth: 1 },
+        { text: "scripts/", dir: true }, { k: "scr", text: script[0], depth: 1 }, { text: "templates/", dir: true }, { k: "tpl", text: template, depth: 1 }] },
+      steps: [
+        { user: prompt },
+        { tool: "Using skill · " + folder, kind: "skill", sub: "Read SKILL.md", hi: "sk" },
+        { tool: "Read " + ref[0], kind: "skill", result: ref[1], hi: "ref" },
+        { tool: "Ran " + script[0], kind: "code", result: script[1], hi: "scr" },
+        { tool: "Filled " + template, kind: "skill", hi: "tpl" },
+        { say: answer, hi: [] }
+      ] }
+  };
+}
 WORKSHOP.chapter({
   id: "skills",
   title: "Skills",
@@ -201,22 +224,56 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
-      title: "Finance skills worth building",
+      layout: "layerZoom",
+      title: "Skill finder",
       theme: "dark",
-      notes: "Ask the room which of these they've done by hand in the last month. Those are their W4 candidates.",
+      notes: [
+        "Ask the room which team they sit in, open that card, and walk one candidate: what goes in the folder, what it saves, and the trap. Then ask what they've done by hand in the last month that fits the three questions. Those are their W4 candidates.",
+        "Each screen is a recreation with Kōwhai sample data showing the skill running: which file in the folder Claude reads at each step.",
+        "Hours saved are indicative for a mid-sized finance team, not a promise. Leave-liability rules under the Holidays Act are complex: VERIFY and always keep a person reviewing."
+      ],
       data: {
-        eyebrow: "Ideas",
-        heading: "Skills that <em>pay back</em> in a finance team.",
-        columns: 3,
-        cards: [
-          { icon: "doc", title: "Flux commentary", body: "Variance explanations in board-pack style, tied to the TB." },
-          { icon: "clock", title: "Accrual calculation", body: "From timesheets, contracts or POs, with working attached." },
-          { icon: "search", title: "Reconciliation triage", body: "Sort unreconciled items by likely cause and next step." },
-          { icon: "spark", title: "Board-pack formatting", body: "House style, numbering and tables, every month." },
-          { icon: "check", title: "Audit sampling", body: "Select and document a sample to the methodology." },
-          { icon: "shield", title: "Policy Q&A", body: "Answer from the policy, cite the clause, flag exceptions." }
-        ]
+        eyebrow: "Skill finder",
+        heading: "Find the skill <em>in your week</em>.",
+        hint: "Pick your team, then a candidate",
+        openFirst: true,
+        takeaway: "A good skill: it <strong>repeats</strong>, it <strong>follows rules</strong>, and the output has a <strong>fixed shape</strong>.",
+        root: {
+          title: "Pick your team",
+          columns: 5,
+          children: [
+            { title: "Close and reporting", sub: "Month-end, board pack", icon: "doc", body: "Work that comes round every month with the same steps and the same output.", children: [
+              SK("Flux commentary", "flux-commentary", "Explains material movements in board-pack style, tied to the TB.", "about 6 hours a month", "Commentary that restates the numbers without the why. Make the skill ask for drivers it can't find.",
+                "Write the March flux commentary for the board pack.", ["materiality.md", "Explain movements over $50k or 10%"], ["tie_out.py", "Ties to TB ✓"], "board-pack.docx", "March commentary is ready: <strong>6 material movements</strong>, tied to the TB, in board-pack format."),
+              SK("Balance sheet rec review", "rec-review", "Reviews each balance sheet reconciliation against the standard and lists what needs fixing before sign-off.", "about 5 hours a month", "Clearing old items without evidence. The skill should flag them, never clear them.",
+                "Review the March balance sheet reconciliations.", ["rec-standards.md", "Items over 60 days need evidence"], ["age_items.py", "11 items over 60 days"], "rec-signoff.xlsx", "<strong>14 of 18</strong> are ready to sign off. 4 have unexplained items over 60 days, listed in the sign-off sheet.")
+            ] },
+            { title: "AP and AR", sub: "Payables, receivables", icon: "mail", body: "High-volume matching and follow-up, where the rules are clear and the exceptions matter.", children: [
+              SK("Supplier statement reconciliation", "supplier-statements", "Matches a supplier's statement to the ledger and drafts a query for anything that doesn't agree.", "about 8 hours a month", "Timing differences reported as errors. The rules file must define cut-off.",
+                "Reconcile Hollis Ltd's March statement.", ["matching-rules.md", "Invoices after the 28th are timing"], ["match_statement.py", "41 of 44 matched"], "supplier-query.md", "<strong>41 of 44</strong> lines agree. 2 are timing differences, and 1 credit note is missing: I've drafted the query to Hollis."),
+              SK("Debtor follow-up", "debtor-follow-up", "Works through the aged debtors and drafts the right reminder for each overdue customer.", "about 4 hours a month", "Tone and relationships. It drafts reminders for a person to send; it never sends them.",
+                "Draft reminders for debtors over 30 days.", ["credit-policy.md", "Second reminder at 45 days"], ["ageing.py", "23 customers overdue"], "reminder-2.md", "Drafted <strong>23 reminders</strong>: 15 first reminders, 8 second reminders. 2 key accounts are flagged for a phone call instead.")
+            ] },
+            { title: "FP&A", sub: "Planning, forecasting", icon: "flow", body: "Regular packs and reforecasts where the analysis follows a set pattern.", children: [
+              SK("Weekly cash position", "cash-position", "Builds the Monday cash position and 13-week bridge from the bank feeds and the AP and AR ledgers.", "about 3 hours a month", "A stale bank feed. Make the first step check every account's last transaction date.",
+                "Prepare this week's cash position.", ["bank-accounts.md", "4 accounts, 2 currencies"], ["cash_bridge.py", "Closing $3.12m"], "cash-pack.xlsx", "Cash is <strong>$3.12m</strong>, down $410k on last week, mainly the GST payment. The 13-week low is $1.9m in week 9."),
+              SK("Budget holder packs", "budget-holder-packs", "Splits the monthly results by cost centre and drafts a short note for each budget holder.", "about 5 hours a month", "Sending a cost centre to the wrong owner. Keep the owner list in a reference file and check it each month.",
+                "Prepare March packs for the budget holders.", ["cost-centre-owners.xlsx", "17 owners"], ["split_by_owner.py", "17 packs"], "budget-holder-note.md", "<strong>17 packs</strong> are ready. 3 owners are over budget by more than 10%, and their notes ask for an explanation.")
+            ] },
+            { title: "Payroll", sub: "Pay runs, leave", icon: "team", body: "Checks that must be done the same careful way every pay run.", children: [
+              SK("Pay run variance check", "pay-run-check", "Compares this pay run to the last one and explains every change over the thresholds.", "about 3 hours a month", "Privacy. Run it in a restricted Project, and keep payslips out of shared chats.",
+                "Check this fortnight's pay run against the last one.", ["thresholds.md", "Flag changes over 10% or $500"], ["compare_runs.py", "6 changes flagged"], "variance-report.docx", "<strong>6 changes</strong> flagged: 4 explained by approved overtime, 1 new starter, and 1 allowance with no approval on file."),
+              SK("Leave liability", "leave-liability", "Calculates the month-end leave liability and drafts the journal.", "about 2 hours a month", "The Holidays Act is complex. Use the skill for the working, and always have a person review it.",
+                "Calculate the March leave liability.", ["leave-rules.md", "Annual leave at the greater rate"], ["leave_liability.py", "$412k liability"], "leave-journal.xlsx", "The liability is <strong>$412k</strong>, up $18k. The journal is drafted for review, with the working by employee.")
+            ] },
+            { title: "Operations and procurement", sub: "Stock, purchasing", icon: "db", body: "Operational checks that feed the numbers, with clear tolerances.", children: [
+              SK("Stock count variance", "stock-count-variance", "Compares the count to the system, applies tolerances and lists what to recount.", "about 4 hours a month", "Unit-of-measure mismatches, such as boxes against units. Put the conversions in the reference file.",
+                "Review Saturday's stock count for the Hamilton site.", ["count-tolerances.md", "Recount over 2% or $1,000"], ["variance_by_sku.py", "1,240 SKUs compared"], "recount-list.xlsx", "Net variance is <strong>-$6,800</strong>. 12 SKUs need a recount, and 3 look like unit-of-measure errors."),
+              SK("PO and invoice mismatch triage", "po-invoice-triage", "Sorts invoices that fail the three-way match by likely cause and drafts the next step.", "about 6 hours a month", "Approving everything inside tolerance unseen. Keep a person checking a sample.",
+                "Triage this week's match exceptions.", ["tolerances.md", "Price within 2%, quantity exact"], ["three_way_match.py", "37 exceptions"], "supplier-query.md", "<strong>37 exceptions</strong>: 21 short receipts, 9 price changes and 7 missing POs. I've drafted 9 supplier queries.")
+            ] }
+          ]
+        }
       }
     },
     {
