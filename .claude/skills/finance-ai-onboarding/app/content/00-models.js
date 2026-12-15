@@ -75,6 +75,91 @@ WORKSHOP.demoLib = {
  * Used by the explorer (M2), explorerMap (M2, M8) and diagram tag overlays.
  * Five parts around the model: knowledge, memory, tools (MCP is one way tools arrive), skills and plugins.
  * `terms` are product facts that date quickly. VERIFY against vendor docs before every delivery. */
+/* "Set it up" screens: how each thing is created, played before the "use it" screen.
+ * Menu names follow the Claude apps in December 2026 (Settings → Your Claude; sidebar → Projects and Plugins).
+ * VERIFY before each delivery: these menus move. */
+(function (L) {
+  const SETTINGS_NAV = [
+    { k: "acc", label: "Account", icon: "user" }, { k: "bill", label: "Billing", icon: "doc" }, { k: "use", label: "Usage", icon: "clock" },
+    { k: "app", label: "Appearance", icon: "spark" }, { k: "yc", label: "Your Claude", icon: "llm" }, { k: "cap", label: "Capabilities", icon: "tools" },
+    { k: "priv", label: "Privacy", icon: "shield" }, { k: "plug", label: "Plugins", icon: "app" }, { k: "code", label: "Code", icon: "flow" }
+  ];
+  const SIDEBAR = [
+    { k: "new", label: "New chat", icon: "spark" }, { k: "chats", label: "Chats", icon: "llm" }, { k: "proj", label: "Projects", icon: "knowledge" },
+    { k: "plug", label: "Plugins", icon: "app" }, { k: "art", label: "Artifacts", icon: "doc" }
+  ];
+  const settings = (badge, navOn, sections, steps) => ({ type: "screen", app: "settings", title: "Claude · Settings", badge,
+    pane: { kind: "form", navTitle: "Settings", nav: SETTINGS_NAV, navOn: "acc", sections }, steps: [{ nav: navOn, dur: 0.8 }].concat(steps) });
+  const page = (badge, title, navOn, crumb, sections, steps) => ({ type: "screen", app: "web", title, badge,
+    pane: { kind: "form", nav: SIDEBAR, navOn: "chats", crumb, sections }, steps: [{ nav: navOn, dur: 0.8 }].concat(steps) });
+  const use = (x, badge) => Object.assign({}, x, { badge: badge || "2 · Use it" });
+
+  L.prefsUse = { type: "screen", app: "claude", chatTitle: "Freight note",
+    pane: { kind: "memory", title: "Your instructions", lede: "Claude keeps these in mind in every chat.", items: [{ k: "p1", text: "NZ English. Amounts in NZD thousands." }, { k: "p2", text: "Tables over long prose." }, { k: "p3", text: "Flag any assumption you make." }] },
+    steps: [{ user: "Quick note on the freight variance for my manager." }, { tool: "Applied your instructions", kind: "memory", hi: ["p1", "p2", "p3"] }, { say: "Freight is <strong>$48k over budget</strong> (40%). <i>Assumption: the March fuel surcharge continues.</i>", table: { cols: ["$k", "Mar", "Budget", "Var"], rows: [["Freight", "168", "120", "48"]] }, hi: [] }] };
+
+  L.prefs = { type: "seq", items: [
+    settings("1 · Set it up", "yc", [
+      { title: "Instructions", sub: "Claude keeps these in mind across your chats.", rows: [{ k: "instr", control: "textarea", value: "NZ English, amounts in NZD thousands. Tables over long prose. Flag any assumption you make." }] },
+      { title: "Memory", rows: [{ title: "Search and reference chats", control: "toggle", k: "t1", on: true }, { title: "Generate memory from chats and sessions", control: "toggle", k: "t2", on: true }] }
+    ], [{ hi: "instr", dur: 0.6 }, { type: "instr" }, { hi: [], wait: 1 }]),
+    use(L.prefsUse)
+  ] };
+
+  L.memory = { type: "seq", items: [
+    settings("1 · Set it up", "yc", [
+      { title: "Memory", rows: [
+        { title: "Search and reference chats", sub: "Let Claude find details in past chats", control: "toggle", k: "t1" },
+        { title: "Generate memory from chats and sessions", sub: "Each Project keeps its own memory", control: "toggle", k: "t2" },
+        { title: "Claude's memory", sub: "View, add to, edit or delete what's in memory", control: "button", k: "open", label: "Open", done: "Opened" }
+      ] }
+    ], [{ hi: "t1", toggleOn: "t1" }, { hi: "t2", toggleOn: "t2" }, { press: "open", wait: 0.8 }]),
+    use(L.memory)
+  ] };
+
+  L.knowledge = { type: "seq", items: [
+    page("1 · Set it up", "Claude · New project", "proj", "Projects › <b>New project</b>", [
+      { rows: [
+        { title: "Name", control: "input", k: "pname", value: "Kōwhai · FY27" },
+        { title: "Project instructions", sub: "Read at the start of every chat in this Project", control: "textarea", k: "pinstr", value: "Kōwhai Ltd, NZ. Year end 31 March. Report in NZD thousands. Cite the policy clause for any policy answer." }
+      ] },
+      { title: "Files", rows: [
+        { title: "Add files", sub: "Policies, TBs, last year's pack", control: "button", k: "add", label: "+ Add", done: "Added" },
+        { control: "file", k: "pf1", title: "Expense policy.pdf", hidden: true }, { control: "file", k: "pf2", title: "Chart of accounts.xlsx", hidden: true }, { control: "file", k: "pf3", title: "TB_Mar.xlsx", hidden: true }
+      ] }
+    ], [{ type: "pname" }, { type: "pinstr" }, { press: "add", dur: 0.5 }, { show: ["pf1", "pf2", "pf3"], wait: 1 }]),
+    use(L.knowledge)
+  ] };
+
+  L.tools = { type: "seq", items: [
+    page("1 · Set it up", "Claude · Plugins", "plug", "Plugins › <b>Connectors</b> · browse and connect", [
+      { rows: [
+        { control: "card", icon: "db", title: "ERP", sub: "Connector · MCP · read records, draft bills and journals", k: "c-erp", label: "Connect", done: "Connected" },
+        { control: "card", logo: "sharepoint", title: "SharePoint", sub: "Connector · MCP · search and read files", k: "c-sp", label: "Connect", done: "Connected" },
+        { control: "card", logo: "gmail", title: "Gmail", sub: "Connector · MCP · read and draft email", k: "c-gm", label: "Connect", done: "Connected" }
+      ] },
+      { title: "Built in", sub: "Web search and code execution are on in <b>Settings → Capabilities</b>." }
+    ], [{ press: "c-erp", wait: 0.6 }, { press: "c-sp", wait: 1 }]),
+    use(L.tools)
+  ] };
+
+  L.skills = { type: "seq", items: [
+    page("1 · Set it up", "Claude · Plugins", "plug", "Plugins › <b>Add</b> › Upload plugin", [
+      { rows: [
+        { title: "Upload a skill or plugin", sub: "A ZIP of the skill folder, or ask Claude to create one with you", control: "button", k: "up", label: "Upload", done: "Uploaded" },
+        { control: "file", k: "zip", icon: "skills", title: "flux-commentary.zip", sub: "SKILL.md · references · scripts · templates", hidden: true }
+      ] },
+      { title: "Your skills", rows: [
+        { title: "flux-commentary", sub: "Explains material movements for the board pack", control: "toggle", k: "on1", rk: "row1", hidden: false },
+        { title: "contractor-accruals", sub: "Accrues contractors from approved timesheets", control: "toggle", k: "on2", on: true }
+      ] }
+    ], [{ press: "up", dur: 0.5 }, { show: "zip", dur: 0.8 }, { hi: "on1", toggleOn: "on1", wait: 1 }]),
+    use(L.skills)
+  ] };
+
+  L.plugins = use(L.plugins, "Install it, then use it");
+})(WORKSHOP.demoLib);
+
 WORKSHOP.model("agent", {
   aria: "A large language model at the centre, surrounded by knowledge, memory, tools, skills and plugins",
   lensLabel: "Platform",

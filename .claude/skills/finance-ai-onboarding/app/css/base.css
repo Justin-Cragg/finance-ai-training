@@ -129,7 +129,7 @@ html[data-mode="light"] .topbar__mode i { background: transparent; }
 .dot { color: var(--d-green); }
 
 /* ---------- Shared components ---------- */
-.logo { height: 28px; width: auto; object-fit: contain; flex: none; }
+.logo { height: 28px; width: auto; max-width: 110px; object-fit: contain; flex: none; }
 .logo--mono { filter: var(--mono-filter); }
 .logo--text { display: inline-flex; align-items: center; height: auto; font-weight: 600; font-size: var(--fs-small); padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; }
 .logo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

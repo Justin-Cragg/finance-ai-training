@@ -5,7 +5,7 @@ WORKSHOP.chapter({
   short: "Design",
   summary: "From process map to agent design, testing, and the controls an auditor will ask for. <b>W6</b> Capstone build.",
   duration: "3 hours",
-  lede: "Your audit and BA experience is the advantage here. This is where agents succeed or fail.",
+  lede: "Your finance and controls experience is the advantage here. This is where agents succeed or fail.",
   openerNotes: "The capstone follows this chapter. Everything here is a tool they'll use in the next two hours.",
   slides: [
     {

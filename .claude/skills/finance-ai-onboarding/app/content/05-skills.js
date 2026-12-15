@@ -52,10 +52,10 @@ WORKSHOP.chapter({
       ],
       data: {
         eyebrow: "Where skills fit",
-        heading: "A Project knows the client. <em>A skill knows the job.</em>",
+        heading: "A Project knows the business. <em>A skill knows the job.</em>",
         left: { title: "Kōwhai Project knows", tone: "keep", items: ["The entity, year end and sites", "Materiality: $50k or 10%", "Compare with last year by default", "The TBs and last year's board pack"] },
         right: { title: "flux-commentary skill knows", tone: "keep", items: ["Load both periods and apply materiality", "Find the driver in the GL before writing", "One sentence per line, favourable first", "Tie totals to the TB, flag what's unexplained"] },
-        takeaway: "Together, “<strong>draft March commentary</strong>” is all you type. The same skill works in every client's Project."
+        takeaway: "Together, “<strong>draft March commentary</strong>” is all you type. The same skill works in every Project."
       }
     },
     {
@@ -185,7 +185,7 @@ WORKSHOP.chapter({
         steps: [
           { id: "q1", title: "Is it about you?", sub: "Your role, your style", kind: "decision", lane: 0, col: 0, next: ["mem", "q2"], labels: { mem: "yes", q2: "no" }, detail: { body: "Things that are true whichever client or task you're on: how you like output laid out, your role, your team." } },
           { id: "mem", title: "Preferences and memory", sub: "Settings · automatic", kind: "human", icon: "user", lane: 1, col: 0.6, next: [], detail: { body: "Put stable preferences in your settings. Memory picks up the rest as you work.", points: ["Example: “tables first, NZ English”", "Review memory every quarter"] } },
-          { id: "q2", title: "About one client or workstream?", sub: "Facts, files, style", kind: "decision", lane: 0, col: 1.2, next: ["proj", "q3"], labels: { proj: "yes", q3: "no" }, detail: { body: "Facts and files that only matter for one client, entity or workstream." } },
+          { id: "q2", title: "About one entity or workstream?", sub: "Facts, files, style", kind: "decision", lane: 0, col: 1.2, next: ["proj", "q3"], labels: { proj: "yes", q3: "no" }, detail: { body: "Facts and files that only matter for one entity, team or workstream." } },
           { id: "proj", title: "Project", sub: "Instructions and files", kind: "doc", icon: "knowledge", lane: 1, col: 1.8, next: [], detail: { body: "Project instructions for the facts and style; Project files for the TBs, policies and prior packs.", points: ["Example: Kōwhai's year end and materiality", "One Project per client keeps memory separate too"] } },
           { id: "q3", title: "A procedure you'll repeat?", sub: "Same steps, many times", kind: "decision", lane: 0, col: 2.4, next: ["skill", "prompt"], labels: { skill: "yes", prompt: "no" }, detail: { body: "Steps you'd follow the same way every time, whichever client it's for." } },
           { id: "prompt", title: "Just the prompt", sub: "One-off", kind: "human", icon: "llm", lane: 2, col: 3, next: [], detail: { body: "A one-off request doesn't need setting up. Brief it well and move on.", points: ["If you type it three times, it's a skill"] } },
@@ -206,14 +206,14 @@ WORKSHOP.chapter({
         columns: [
           { tier: "Once", title: "Prompt" },
           { tier: "About you", title: "Preferences and memory" },
-          { tier: "One engagement", title: "Project instructions" },
+          { tier: "One workstream", title: "Project instructions" },
           { tier: "One task, anywhere", title: "Skill" },
           { tier: "A team's toolkit", title: "Plugin" }
         ],
         groups: [
           { label: "Scope", rows: [
             { label: "Applies to", cells: [{ t: "This message" }, { t: "Your chats" }, { t: "Chats in this Project" }, { t: "Any chat where the task comes up" }, { t: "Everyone who installs it" }] },
-            { label: "Best for", cells: [{ t: "One-off requests" }, { t: "Your style and role" }, { t: "Client context and style" }, { t: "A repeatable procedure" }, { t: "Skills, connectors and commands together" }] }
+            { label: "Best for", cells: [{ t: "One-off requests" }, { t: "Your style and role" }, { t: "Business context and style" }, { t: "A repeatable procedure" }, { t: "Skills, connectors and commands together" }] }
           ] },
           { label: "Effort", rows: [
             { label: "Set-up", cells: [{ t: "None", m: 1 }, { t: "Minutes", m: 1 }, { t: "Minutes", m: 2 }, { t: "An hour", m: 3 }, { t: "Half a day", m: 4 }] },
@@ -310,7 +310,7 @@ WORKSHOP.chapter({
         minutes: 60,
         output: "a saved, tested skill",
         steps: [
-          "Pick a repeatable task from your own audit or BA work.",
+          "Pick a repeatable task from your own work.",
           "Draft the skill with the skill-creator, starting from the blank template.",
           "Test it on two sample inputs and fix what goes wrong.",
           "Swap with a partner: ask for the task without naming the skill. Did it trigger?"
@@ -358,10 +358,10 @@ WORKSHOP.chapter({
             why: "A procedure you repeat across entities is a skill. Each Project supplies the entity's facts; the skill supplies the method. Memory isn't a reliable place for a procedure."
           },
           {
-            q: "Drafting in Client A's Project, Claude mentions a pricing detail that you only ever discussed in Client B's work. What's the most likely cause, and the fix?",
-            options: ["It made it up: retry the answer", "Memory carried across: keep each client Project's memory separate from your account memory, and review what's saved", "The connector is leaking data between clients", "Nothing to fix: that's how memory is meant to work"],
+            q: "Drafting in your Hamilton site's Project, Claude mentions a supplier pricing detail that you only ever discussed in the Auckland entity's work. What's the most likely cause, and the fix?",
+            options: ["It made it up: retry the answer", "Memory carried across: keep each Project's memory separate from your account memory, and review what's saved", "The connector is leaking data between Projects", "Nothing to fix: that's how memory is meant to work"],
             answer: 1,
-            why: "Memory can carry between chats unless a Project is set to keep its memory separate. For client work, separate the Projects, check your firm's policy, and review memory regularly."
+            why: "Memory can carry between chats unless a Project is set to keep its memory separate. For sensitive work, separate the Projects, follow your organisation's AI policy, and review memory regularly."
           }
         ]
       }

@@ -239,7 +239,7 @@ WORKSHOP.chapter({
         heading: "Start with a skill. <em>Package when a team needs it.</em>",
         left: { title: "A skill is enough when", tone: "keep", items: ["It's one task, for you", "It needs no special connector", "No controls need enforcing", "You're still iterating on it"] },
         right: { title: "Build a plugin when", tone: "fade", items: ["A team needs the same toolkit", "Skills depend on specific connectors", "Hooks must enforce a control", "It needs an owner and versions"] },
-        takeaway: "Plugins are how <strong>good practice scales</strong> across a team or a client."
+        takeaway: "Plugins are how <strong>good practice scales</strong> across a team or an organisation."
       }
     }
   ]

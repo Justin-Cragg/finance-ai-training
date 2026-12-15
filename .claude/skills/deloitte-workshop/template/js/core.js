@@ -67,7 +67,20 @@
     grok:            { src: L + "grok.svg", name: "Grok", mono: true },
     xai:             { src: L + "xai.svg", name: "xAI", mono: true },
     meta:            { src: L + "meta.svg", name: "Meta" },
-    mcp:             { src: L + "mcp.svg", name: "Model Context Protocol", mono: true }
+    mcp:             { src: L + "mcp.svg", name: "Model Context Protocol", mono: true },
+    slack:           { src: L + "slack.svg", name: "Slack" },
+    "google-calendar": { src: L + "google-calendar.svg", name: "Google Calendar" },
+    confluence:      { src: L + "confluence.svg", name: "Confluence" },
+    jira:            { src: L + "jira.svg", name: "Jira" },
+    asana:           { src: L + "asana.svg", name: "Asana" },
+    salesforce:      { src: L + "salesforce.svg", name: "Salesforce" },
+    hubspot:         { src: L + "hubspot.svg", name: "HubSpot" },
+    oracle:          { src: L + "oracle.svg", name: "Oracle NetSuite" },
+    xero:            { src: L + "xero.svg", name: "Xero" },
+    quickbooks:      { src: L + "quickbooks.svg", name: "QuickBooks" },
+    snowflake:       { src: L + "snowflake.svg", name: "Snowflake" },
+    databricks:      { src: L + "databricks.svg", name: "Databricks" },
+    box:             { src: L + "box.svg", name: "Box" }
   };
 
   /** Returns an <img> for a logo key; falls back to a text wordmark if the key/file is missing. */

@@ -29,6 +29,19 @@ Check each owner's brand guidelines before external publication.
 | xai.svg | xAI | Iconify `thesvg-color:xai` |
 | meta.svg | Meta | Iconify `logos:meta-icon` |
 | mcp.svg | Model Context Protocol | Iconify `simple-icons:modelcontextprotocol` |
+| slack.svg | Slack | Iconify `logos:slack-icon` |
+| google-calendar.svg | Google Calendar | Iconify `logos:google-calendar` |
+| confluence.svg | Confluence | Iconify `logos:confluence` |
+| jira.svg | Jira | Iconify `logos:jira` |
+| asana.svg | Asana | Iconify `logos:asana-icon` |
+| salesforce.svg | Salesforce | Iconify `logos:salesforce` |
+| hubspot.svg | HubSpot | Iconify `logos:hubspot` |
+| oracle.svg | Oracle (used for Oracle NetSuite) | Iconify `logos:oracle` |
+| xero.svg | Xero | Iconify `logos:xero` |
+| quickbooks.svg | QuickBooks | Simple Icons `quickbooks` (CC0), coloured #2CA01C |
+| snowflake.svg | Snowflake | Iconify `logos:snowflake-icon` |
+| databricks.svg | Databricks | Iconify `logos:databricks-icon` |
+| box.svg | Box | Iconify `logos:box` |
 
-Iconify sets: https://icon-sets.iconify.design/ (downloaded November 2026).
+Iconify sets: https://icon-sets.iconify.design/ (downloaded November 2026; connector logos added December 2026 from the @iconify-json/logos and simple-icons npm packages).
 Single-colour marks are flagged `mono: true` in `js/core.js` and recoloured to the slide's foreground.

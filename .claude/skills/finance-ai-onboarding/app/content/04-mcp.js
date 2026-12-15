@@ -71,18 +71,25 @@ WORKSHOP.chapter({
     },
     {
       layout: "cards",
-      title: "Connectors you'll meet",
+      title: "Common connectors",
       theme: "dark",
-      notes: "A tour of the connectors finance teams ask for most. Directory listings change; VERIFY what's available on the participants' plan.",
+      notes: [
+        "A tour of the connectors most organisations use. Ask the room which of these they already have; those are the ones to connect first.",
+        "Directory listings, names and plan availability change often. VERIFY each one in the connector directory before every delivery, and drop any your audience doesn't use. Connectors for systems not listed can be built once over MCP."
+      ],
       data: {
         eyebrow: "In the directory",
-        heading: "Connectors <em>finance teams</em> ask for.",
+        heading: "Common <em>connectors</em>.",
         columns: 4,
         cards: [
-          { logos: ["sharepoint", "outlook"], title: "Microsoft 365", body: "Files, mail and calendars: policies, board packs, supplier emails." },
-          { logos: ["google-drive", "gmail"], title: "Google Workspace", body: "The same for teams on Google." },
-          { icon: "db", title: "ERP", body: "NetSuite AI Connector, and partner servers for other ERPs." },
-          { icon: "cloud", title: "Data platforms", body: "Warehouses and BI tools, for analysis at scale." }
+          { logos: ["sharepoint", "outlook", "teams"], title: "Microsoft 365", body: "Files, mail, calendars and Teams messages." },
+          { logos: ["google-drive", "gmail", "google-calendar"], title: "Google Workspace", body: "Drive, Gmail and Calendar." },
+          { logos: ["slack"], title: "Slack", body: "Search channels and threads, and post summaries." },
+          { logos: ["notion", "confluence", "box"], title: "Docs and wikis", body: "Process notes, policies and shared documents." },
+          { logos: ["jira", "asana"], title: "Work tracking", body: "Find tasks, raise tickets and update progress." },
+          { logos: ["salesforce", "hubspot"], title: "CRM", body: "Customers, pipeline, contracts and renewals." },
+          { logos: ["oracle", "xero", "quickbooks"], title: "ERP and accounting", body: "Ledgers, POs, invoices and journals, including the NetSuite AI Connector." },
+          { logos: ["snowflake", "databricks"], title: "Data platforms", body: "Warehouses and lakehouses, for analysis at scale." }
         ],
         takeaway: "No connector? A developer can <strong>build one</strong>, once, for every agent."
       }

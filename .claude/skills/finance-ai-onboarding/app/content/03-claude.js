@@ -33,11 +33,20 @@ WORKSHOP.chapter({
               ] },
               children: [
                 { title: "Chat", icon: "llm", body: "A single conversation. Upload files, ask questions, iterate on a draft." },
-                { title: "Projects", icon: "knowledge", body: "Shared instructions and files that every chat in the Project starts with. One per client, entity or workstream." },
+                { title: "Projects", icon: "knowledge", body: "Shared instructions and files that every chat in the Project starts with. One per entity, team or workstream." },
                 { title: "Artifacts", icon: "doc", body: "Documents, dashboards, decks and small apps that Claude builds beside the chat and you can share." }
               ] },
             { title: "Cowork", sub: "Claude working on your computer", icon: "team", body: "An agent in the desktop app that works through multi-step tasks on your files and apps, and checks in before anything important.", points: ["Works in folders you choose", "Runs longer tasks while you do something else", "Uses skills, plugins and connectors", "Can run on a schedule"],
-              demo: { type: "screen", app: "cowork", title: "Claude · Cowork", crumb: "Cowork", chatTitle: "March supplier invoices",
+              demo: { type: "seq", items: [
+                { type: "screen", app: "web", title: "Claude desktop · Cowork", badge: "1 · Set it up",
+                  pane: { kind: "form", nav: [{ k: "chat", label: "Chat", icon: "llm" }, { k: "cw", label: "Cowork", icon: "team" }, { k: "code", label: "Code", icon: "flow" }], navOn: "chat", crumb: "Cowork › <b>New task</b>",
+                    sections: [{ rows: [
+                      { title: "Work in a folder", sub: "Cowork can only read and change files in folders you choose", control: "button", k: "pick", label: "Choose folder", done: "Chosen" },
+                      { control: "file", k: "fold", icon: "knowledge", title: "Documents/Finance/Supplier invoices/March", sub: "23 files", hidden: true },
+                      { title: "Connectors and plugins", sub: "ERP connector · Month-end close plugin", control: "toggle", k: "cn", on: true }
+                    ] }] },
+                  steps: [{ nav: "cw", dur: 0.8 }, { press: "pick", dur: 0.5 }, { show: "fold", wait: 1 }] },
+                { type: "screen", app: "cowork", badge: "2 · Use it", title: "Claude · Cowork", crumb: "Cowork", chatTitle: "March supplier invoices",
                 pane: { kind: "progress", title: "Progress", items: [{ k: "c1", text: "Read the invoices in Supplier invoices/March" }, { k: "c2", text: "Match each one to its PO in the ERP" }, { k: "c3", text: "File them by supplier" }, { k: "c4", text: "Build the summary with exceptions" }],
                   filesTitle: "Output", files: [{ k: "f1", name: "Invoice summary – March.xlsx", meta: "23 invoices", hidden: true }, { k: "f2", name: "Exceptions.md", meta: "3 to review", hidden: true }] },
                 steps: [
@@ -48,7 +57,7 @@ WORKSHOP.chapter({
                   { tool: "Moved 23 files", kind: "file", tick: "c3" },
                   { tool: "Created Invoice summary – March.xlsx", kind: "code", tick: "c4", show: ["f1", "f2"] },
                   { say: "Done. <strong>20 invoices</strong> match their POs. <strong>3 need a look</strong>: two price differences and one with no PO." }
-                ] } },
+                ] } ] } },
             { title: "Claude in your apps", sub: "Excel, PowerPoint, Chrome", icon: "tools", body: "Claude inside the tools finance already uses. Pick an app below to see it.", points: ["Works on the file or page you have open", "You see every change it makes"],
               children: [
                 { title: "Excel", icon: "doc", body: "Explain a workbook, build formulas and check models, in a side panel next to your sheet.", points: ["Changes are real formulas you can audit"],
@@ -158,11 +167,10 @@ WORKSHOP.chapter({
           title: "A new chat",
           columns: 5,
           children: [
-            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions.", points: ["Set once in Settings", "Applies to every chat", "About you, not a client"],
-              demo: { type: "screen", app: "claude", chatTitle: "Freight note", pane: { kind: "memory", title: "Settings · Your preferences", lede: "Claude considers these in every chat.", items: [{ k: "p1", text: "NZ English. Amounts in NZD thousands." }, { k: "p2", text: "Tables over long prose." }, { k: "p3", text: "Flag any assumption you make." }] },
-                steps: [{ user: "Quick note on the freight variance for my manager." }, { tool: "Applied your preferences", kind: "memory", hi: ["p1", "p2", "p3"] }, { say: "Freight is <strong>$48k over budget</strong> (40%). <i>Assumption: the March fuel surcharge continues.</i>", table: { cols: ["$k", "Mar", "Budget", "Var"], rows: [["Freight", "168", "120", "48"]] }, hi: [] }] } },
+            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions. Set them once under <b>Settings → Your Claude → Instructions</b>.", points: ["Set once, applies to every chat", "About you, not a client"],
+              demo: WORKSHOP.demoLib.prefs },
             { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"], demo: WORKSHOP.demoLib.memory },
-            { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one client or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per client or workstream"], demo: WORKSHOP.demoLib.knowledge },
+            { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one entity, team or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per entity, team or workstream"], demo: WORKSHOP.demoLib.knowledge },
             { title: "Skills", sub: "Descriptions only, until needed", icon: "skills", body: "How specific tasks are done. Claude sees each skill's name and description, and opens the full skill only when the task comes up.", points: ["Work anywhere, not tied to a Project", "Covered in depth in module 5"], demo: WORKSHOP.demoLib.skills },
             { title: "Your message", sub: "The task", icon: "llm", body: "Now the prompt only needs the task itself. “Draft March commentary” is enough when everything else is already set up.", points: ["Shorter prompts", "More consistent answers"],
               demo: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March commentary", pane: { kind: "project", name: "Kōwhai · FY27", instructions: "Kōwhai Ltd, NZ. Year end 31 March. Compare to budget and prior year. Board-pack style: short, numbers first.", files: [{ k: "tb", name: "TB_Mar.xlsx" }, { k: "bp", name: "Board pack FY26.pdf" }], memory: "Materiality $50k or 10%." },
@@ -176,15 +184,17 @@ WORKSHOP.chapter({
       title: "Good Project instructions",
       theme: "dark",
       notes: [
+        "Start by naming what this is: Project instructions, the Project-level version of custom instructions. They live inside one Project, apply to every chat in it, and sit alongside the Project's files. The previous slide's Project card showed how to create a Project and add them.",
         "Press → to light up each block, or click a callout.",
         "These are the Project instructions for the Kōwhai close Project participants will build in the next exercise. Short, factual, and written like a briefing note for a new team member.",
         "What doesn't belong here: the step-by-step procedure for a task (that's a skill, module 5) and anything about you personally (that's your preferences)."
       ],
       data: {
-        eyebrow: "Inside a Project",
-        heading: "Write it like a <em>briefing note</em>.",
+        eyebrow: "Project instructions",
+        heading: "Project instructions: <em>a briefing note</em>.",
+        lede: "The standing brief Claude reads at the start of every chat in a Project. Set them in <b>Projects → your Project → Instructions</b>. Here's a good one for Kōwhai.",
         file: "Project instructions",
-        path: "Kōwhai · FY27 month-end/",
+        path: "Projects › Kōwhai · FY27 month-end › Instructions",
         lines: [
           "You're supporting the Kōwhai finance team with",
           "month-end reporting and the monthly board pack.",
@@ -241,7 +251,7 @@ WORKSHOP.chapter({
           { icon: "search", title: "You can see it", meta: "Reviewable", body: "View, edit or delete what it remembers in Settings. Pause or reset it at any time." },
           { icon: "shield", title: "Off when you need it", meta: "Per chat", body: "Turn memory off for one chat, or use an incognito chat that isn't saved to your history." }
         ],
-        takeaway: "Memory is about <strong>you and your work</strong>. Client facts belong in the Project."
+        takeaway: "Memory is about <strong>you and your work</strong>. Facts about the business belong in the Project."
       }
     },
     {
@@ -249,21 +259,21 @@ WORKSHOP.chapter({
       title: "Memory: use it well",
       theme: "dark",
       notes: [
-        "The governance slide. The point to land: a Project's memory can be referenced outside that Project unless you turn off its use of account memory. For client work, keep each client's Project separate.",
-        "Check your firm's policy on memory for client work before switching it on.",
+        "The governance slide. The point to land: memory is useful for how you work, but it isn't the place for confidential or third-party information, and a Project's memory can be referenced outside that Project unless you turn off its use of account memory.",
+        "Ask the room what their organisation's AI policy says about memory. If there isn't one yet, this slide is a good starting point for it.",
         "VERIFY the Project memory isolation setting name before each delivery."
       ],
       data: {
         eyebrow: "Memory in practice",
-        heading: "Useful for you. <em>Careful with clients.</em>",
+        heading: "Useful for you. <em>Careful with sensitive work.</em>",
         left: { title: "Let it remember", tone: "keep", items: ["Your role, team and the reports you own", "How you like output laid out", "Recurring work: the close timetable, the board cycle", "Corrections you've made, so you don't make them twice"] },
-        right: { title: "Watch for", tone: "fade", items: ["One client's details turning up in another's work: keep each client Project separate", "Treating memory as a source of truth: facts and figures belong in Project files", "Out-of-date memories: review them each quarter", "Confidential work: turn memory off, or use an incognito chat"] },
+        right: { title: "Watch for", tone: "fade", items: ["Details from one entity, customer or supplier turning up in another's work: keep a separate Project for each", "Treating memory as a source of truth: facts and figures belong in Project files", "Out-of-date memories: review them each quarter", "Confidential or personal information: turn memory off, or use an incognito chat, and follow your organisation's AI policy"] },
         takeaway: "Review your memory like a <strong>working paper</strong>: it should be accurate, current and appropriate."
       }
     },
     {
       layout: "video",
-      title: "Demo: a client Project",
+      title: "Demo: setting up a Project",
       theme: "dark",
       notes: [
         "Recorded demo (set videos.projectSetup in config.js). Show creating a Project for Kōwhai: instructions, the TB and prior board pack as knowledge, then a chat that uses both.",
@@ -272,10 +282,10 @@ WORKSHOP.chapter({
       data: {
         video: "projectSetup",
         kicker: "Demo",
-        title: "Setting up a client Project",
-        body: "Instructions, knowledge files and a first chat that already knows the client.",
+        title: "Setting up a Project",
+        body: "Instructions, knowledge files and a first chat that already knows the business.",
         logos: ["claude"],
-        watchFor: ["The instructions: role, client, year end, house style", "Knowledge: what to upload and what to leave out", "A new chat that needs no background"]
+        watchFor: ["The instructions: role, business, year end, house style", "Knowledge: what to upload and what to leave out", "A new chat that needs no background"]
       }
     },
     {
@@ -392,7 +402,7 @@ WORKSHOP.chapter({
         eyebrow: "Good judgement",
         heading: "Great for working tools. <em>Not a system of record.</em>",
         left: { title: "Use artifacts for", tone: "keep", items: ["Prototypes and proofs of concept", "Internal reports and dashboards", "Close trackers and checklists", "Training material and explainers"] },
-        right: { title: "Don't use them for", tone: "fade", items: ["The official record of a balance or journal", "Client-confidential data without approval", "Anything that must be retained under policy", "Replacing a reviewed workpaper"] },
+        right: { title: "Don't use them for", tone: "fade", items: ["The official record of a balance or journal", "Confidential or personal data without approval", "Anything that must be retained under policy", "Replacing a reviewed workpaper"] },
         takeaway: "Build fast, but <strong>keep the record where it belongs</strong>."
       }
     },

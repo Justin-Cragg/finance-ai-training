@@ -104,6 +104,29 @@
           ${(p.fields || []).map((f) => `<label class="sc-field"><small>${esc(f.label)}</small><span class="sc-input" data-k="${esc(f.k)}" data-val="${esc(f.value || "")}">${esc(f.initial || "")}</span></label>`).join("")}
           ${p.button ? `<span class="sc-btn sc-btn--page" data-k="${esc(p.buttonK || "submit")}" data-s="idle"><span class="a">${esc(p.button)}</span><span class="b">✓ ${esc(p.done || "Done")}</span></span>` : ""}</div></div>`;
     },
+    /* A settings or app page: left nav plus rows of controls. Used to show how something is SET UP.
+     * { kind: "form", title, nav: [{ k, label, icon }], navOn, crumb, sections: [{ title, sub, rows: [{ k, title, sub, control, value, label, done, on, hidden }] }] }
+     * control: "textarea" | "input" (typed by a `type` step) · "toggle" (`toggleOn`) · "button" (`press`) · "file" (a file row, `show` it) · "card" (title/sub with a button) */
+    form(p) {
+      const ctl = (r) => {
+        if (r.control === "textarea" || r.control === "input")
+          return `<span class="sc-input ${r.control === "textarea" ? "sc-ta" : ""}" data-k="${esc(r.k)}" data-val="${esc(r.value || "")}">${esc(r.initial || "")}</span>${r.placeholder ? `<i class="sc-phd">${esc(r.placeholder)}</i>` : ""}`;
+        if (r.control === "toggle") return `<i class="sc-tog2" data-k="${esc(r.k)}" data-on="${r.on ? 1 : 0}"></i>`;
+        if (r.control === "button" || r.control === "card") return `<span class="sc-btn sc-btn--sm" data-k="${esc(r.k)}" data-s="idle"><span class="a">${esc(r.label || "Open")}</span><span class="b">✓ ${esc(r.done || "Done")}</span></span>`;
+        return "";
+      };
+      const row = (r) => {
+        const block = r.control === "textarea" || r.control === "input";
+        if (r.control === "file") return item(r, `${ico(r.icon || "doc")}<span><b>${esc(r.title)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span>`, "sc-row sc-frow");
+        return `<div class="sc-fr ${block ? "is-block" : ""} ${r.control === "card" ? "is-card" : ""}" ${r.hidden ? "data-hidden" : ""} ${r.rk ? `data-k="${esc(r.rk)}"` : ""}>
+          ${r.control === "card" ? `<span class="sc-fr__ico">${r.logo ? W.logo(r.logo, "logo--sm") : ico(r.icon || "app")}</span>` : ""}
+          <div class="sc-fr__t">${r.title ? `<b>${esc(r.title)}</b>` : ""}${r.sub ? `<small>${rich(r.sub)}</small>` : ""}${block ? ctl(r) : ""}</div>${block ? "" : ctl(r)}</div>`;
+      };
+      return `<div class="sc-form">
+        ${p.nav ? `<nav class="sc-fnav">${p.navTitle ? `<b class="sc-fnav__t">${esc(p.navTitle)}</b>` : ""}${p.nav.map((n) => `<span class="sc-nv" data-nav="${esc(n.k)}" ${n.k === p.navOn ? `data-on="1"` : ""}>${ico(n.icon || "app")}${esc(n.label)}</span>`).join("")}</nav>` : ""}
+        <div class="sc-fmain">${p.crumb ? `<p class="sc-fcrumb">${rich(p.crumb)}</p>` : ""}${(p.sections || []).map((sec) => `<section class="sc-fsec" ${sec.k ? `data-k="${esc(sec.k)}"` : ""} ${sec.hidden ? "data-hidden" : ""}>${sec.title ? `<h4>${esc(sec.title)}</h4>` : ""}${sec.sub ? `<p class="sc-muted">${rich(sec.sub)}</p>` : ""}${(sec.rows || []).map(row).join("")}</section>`).join("")}</div>
+      </div>`;
+    },
     slide(p) {
       return `<div class="sc-deck"><div class="sc-thumbs">${Array.from({ length: p.thumbs || 4 }, (_, i) => `<i class="${i === (p.current || 1) - 1 ? "on" : ""}"></i>`).join("")}</div>
         <div class="sc-slide">${(p.items || []).map((x) => item(x, x.kind === "title" ? `<b>${rich(x.text)}</b>` : x.kind === "bars" ? blockHTML({ bars: x.bars }) : `<p>${rich(x.text)}</p>`, "sc-sl sc-sl--" + esc(x.kind || "text"))).join("")}</div></div>`;
@@ -140,7 +163,9 @@
     excel: { title: "Excel", chat: "side", placeholder: "Ask Claude about this workbook…" },
     browser: { title: "Chrome", chat: "side", placeholder: "Ask Claude about this page…" },
     powerpoint: { title: "PowerPoint", chat: "side", placeholder: "Ask Claude to change this deck…" },
-    terminal: { title: "Terminal", chat: "main", placeholder: "" }
+    terminal: { title: "Terminal", chat: "main", placeholder: "" },
+    settings: { title: "Claude · Settings", chat: "none" },
+    web: { title: "Claude", chat: "none" }
   };
 
   function screenHTML(spec) {
@@ -155,10 +180,10 @@
         <div class="sc-msgs">${steps.map((s, i) => stepHTML(s, i, app)).join("")}</div>
         ${A.placeholder ? `<div class="sc-comp"><span class="sc-in"></span><span class="sc-ph0">${esc(spec.placeholder || A.placeholder)}</span><span class="sc-send">↑</span></div>` : ""}
       </div>`;
-    const rail = app === "claude" || app === "cowork" ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
+    const rail = app === "claude" || app === "cowork" || app === "web" ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
     return `<div class="sc sc--${app} ${pane ? "has-pane" : ""} ${spec.pane && spec.pane.wide ? "pane-wide" : ""}">
-      <div class="sc-win"><i></i><i></i><i></i><span>${esc(spec.title || A.title)}</span>${spec.badge ? `<em>${esc(spec.badge)}</em>` : ""}</div>
-      <div class="sc-body">${rail}${A.chat === "side" ? pane + chat : chat + pane}</div>
+      <div class="sc-win"><i></i><i></i><i></i><span>${esc(spec.title || A.title)}</span>${spec.badge ? `<em class="${spec.badgeStep ? "is-step" : ""}">${esc(spec.badge)}</em>` : ""}</div>
+      <div class="sc-body">${rail}${A.chat === "none" ? pane : A.chat === "side" ? pane + chat : chat + pane}</div>
     </div>`;
   }
 
@@ -258,7 +283,9 @@
       if (s.show) [].concat(s.show).forEach((k) => byK(k).forEach((e) => show(e, t - 0.2, e.classList.contains("sc-it") ? "" : "")));
       if (s.hi && s.tool == null) hi(s.hi, t - 0.2);
       if (s.tick) [].concat(s.tick).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-done": "1" } }, t - 0.2)));
-      if (s.press) byK(s.press).forEach((e) => tl.set(e, { attr: { "data-s": "done" } }, t - 0.2));
+      if (s.press) [].concat(s.press).forEach((k) => byK(k).forEach((e) => { tl.set(e, { attr: { "data-hi": "1" } }, t - 0.2); tl.set(e, { attr: { "data-s": "done" } }, t + 0.35); }));
+      if (s.toggleOn) [].concat(s.toggleOn).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-on": "1" } }, t + 0.25)));
+      if (s.nav) $$("[data-nav]").forEach((e) => tl.set(e, { attr: { "data-on": e.dataset.nav === s.nav ? "1" : "0" } }, t - 0.2));
       if (s.version) {
         $$("[data-ver]").forEach((e) => tl.set(e, { display: +e.dataset.ver === s.version ? "" : "none" }, t - 0.2));
         const v = $(`.sc-ver[data-ver="${s.version}"]`);
@@ -278,6 +305,8 @@
         tl.to(fs, { opacity: 1, duration: 0.25, stagger: 0.12, immediateRender: false }, t - 0.2);
         t += fs.length * 0.12;
       }
+      const paneOnly = s.user == null && s.tool == null && s.say == null && s.approve == null && s.divider == null && s.cmd == null && s.out == null;
+      if (paneOnly && !s.type && !s.fill) t += s.dur != null ? s.dur : 0.9;
       if (s.wait) t += s.wait;
     });
     stageEnds.push(t + 0.2);
@@ -304,6 +333,36 @@
     return { kill() { loop.kill(); tl.kill(); box.remove(); } };
   }
   W.Demos.register("screen", demo);
+
+  /* seq: several screens played one after another, e.g. "1 · Set it up" then "2 · Use it".
+   * { type: "seq", items: [ screenSpec, screenSpec ] } — give each a `badge` such as "1 · Set it up". */
+  function seq(host, spec) {
+    const items = spec.items || [];
+    const wrap = document.createElement("div");
+    wrap.className = "dm dm--screen dm--seq";
+    host.appendChild(wrap);
+    const boxes = items.map((it) => {
+      const b = document.createElement("div");
+      b.className = "dm-seq__item";
+      b.innerHTML = screenHTML(Object.assign({ badgeStep: true }, it));
+      wrap.appendChild(b);
+      return b;
+    });
+    const tls = items.map((it, i) => (it.media ? null : build(boxes[i], it).tl));
+    const master = g.timeline({ repeat: -1, repeatDelay: spec.hold || 2.5 });
+    let t = 0;
+    boxes.forEach((b, i) => {
+      master.set(boxes, { display: "none" }, t);
+      master.set(b, { display: "block" }, t);
+      master.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, t);
+      const tl = tls[i];
+      if (tl) { tl.paused(false); master.add(tl, t); t += tl.duration(); } else t += 6;
+      t += i < boxes.length - 1 ? 1.8 : 0;
+    });
+    if (RM()) { master.progress(1).pause(); }
+    return { kill() { master.kill(); tls.forEach((x) => x && x.kill()); wrap.remove(); } };
+  }
+  W.Demos.register("seq", seq);
   W.Screens = { html: screenHTML, build };
 
   /* ---------------- layout: one stage per → ---------------- */
