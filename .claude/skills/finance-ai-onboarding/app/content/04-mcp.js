@@ -145,8 +145,8 @@ WORKSHOP.chapter({
       theme: "dark",
       notes: [
         "Press → four times. This is where each person decides, tool by tool, what Claude may do through a connector without asking.",
-        "The three settings: Always allow (Claude uses the tool without asking), Needs approval (Claude asks you each time) and Blocked (Claude can't use it). Tools come in two groups, read-only and write or delete, and you can set a whole group at once or one tool inside it.",
-        "Rule of thumb: read tools can be Always allow once you trust the connector; anything that changes records stays Needs approval; anything you'd never want done is Blocked.",
+        "The three settings: Always allow (Claude uses the tool without asking), Always ask (Claude asks you each time; it used to be called Needs approval) and Blocked (Claude can't use it). On Team and Enterprise an admin can set these for the whole organisation under Organization settings > Connectors > the connector > Tools, and people can't override them. Tools come in two groups, read-only and write or delete, and you can set a whole group at once or one tool inside it.",
+        "Rule of thumb: read tools can be Always allow once you trust the connector; anything that changes records stays Always ask; anything you'd never want done is Blocked.",
         "Owners can stop people using Always allow for connector tools at all (Organization settings > Capabilities), which the admin module covers.",
         "Recreation, not a recording. VERIFY before each delivery: the path (Customize > Connectors > the connector > Tool permissions), the labels, the default for a new connector, and the group names."
       ],
@@ -157,7 +157,7 @@ WORKSHOP.chapter({
         stages: [
           { label: "Open the connector", caption: "<b>Customize › Connectors</b>, choose the connector, then its tool permissions." },
           { label: "Reading: Always allow", caption: "Looking things up changes nothing, so let Claude do it without asking." },
-          { label: "Changing: Needs approval", caption: "Anything that creates or updates a record waits for you to allow it." },
+          { label: "Changing: Always ask", caption: "Anything that creates or updates a record waits for you to allow it." },
           { label: "Never: Blocked", caption: "Tools you'd never want used, such as deleting records, are switched off." }
         ],
         takeaway: "Reads run freely. <strong>Writes wait for you.</strong>",
@@ -166,14 +166,14 @@ WORKSHOP.chapter({
             crumb: "Customize › Connectors › <b>ERP</b> › Tool permissions",
             sections: [
               { title: "Read-only tools", sub: "Look up records and reports. Change nothing.", rows: [
-                { title: "All read-only tools", control: "select", k: "g1", value: "Needs approval", done: "Always allow", options: ["Always allow", "Needs approval", "Blocked"] },
-                { title: "search_records", sub: "Find bills, suppliers and journals", control: "select", k: "r1", value: "Needs approval", done: "Always allow" },
-                { title: "run_report", sub: "Run a saved report, such as AP ageing", control: "select", k: "r2", value: "Needs approval", done: "Always allow" }
+                { title: "All read-only tools", control: "select", k: "g1", value: "Always ask", done: "Always allow", options: ["Always allow", "Always ask", "Blocked"] },
+                { title: "search_records", sub: "Find bills, suppliers and journals", control: "select", k: "r1", value: "Always ask", done: "Always allow" },
+                { title: "run_report", sub: "Run a saved report, such as AP ageing", control: "select", k: "r2", value: "Always ask", done: "Always allow" }
               ] },
               { title: "Write and delete tools", sub: "Create, change or remove records.", rows: [
-                { title: "create_journal", sub: "Draft a journal entry", control: "select", k: "w1", value: "Needs approval", done: "Needs approval" },
-                { title: "update_supplier", sub: "Change supplier details", control: "select", k: "w2", value: "Needs approval", done: "Needs approval" },
-                { title: "delete_record", sub: "Delete a transaction or record", control: "select", k: "w3", value: "Needs approval", done: "Blocked", options: ["Always allow", "Needs approval", "Blocked"] }
+                { title: "create_journal", sub: "Draft a journal entry", control: "select", k: "w1", value: "Always ask", done: "Always ask" },
+                { title: "update_supplier", sub: "Change supplier details", control: "select", k: "w2", value: "Always ask", done: "Always ask" },
+                { title: "delete_record", sub: "Delete a transaction or record", control: "select", k: "w3", value: "Always ask", done: "Blocked", options: ["Always allow", "Always ask", "Blocked"] }
               ] }
             ] },
           steps: [
@@ -202,7 +202,7 @@ WORKSHOP.chapter({
         lede: "Same connector, same chat. Claude reads freely, stops to ask before it changes anything, and won't touch a blocked tool.",
         stages: [
           { label: "Always allow", caption: "The search runs straight away. You see that it ran, and what it returned." },
-          { label: "Needs approval", caption: "Claude stops and shows you the tool and what it will send. Nothing happens until you choose." },
+          { label: "Always ask", caption: "Claude stops and shows you the tool and what it will send. Nothing happens until you choose." },
           { label: "You decide", caption: "<b>Allow once</b> lets this one through. <b>Always allow</b> changes the setting. <b>Deny</b> stops it." },
           { label: "Blocked", caption: "Claude can't use the tool, so it tells you and suggests another way." }
         ],

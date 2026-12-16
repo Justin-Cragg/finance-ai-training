@@ -114,13 +114,13 @@
                 ], [{ hi: "net", dur: 0.4 }, { press: "net", dur: 0.6 }, { hi: "aa", dur: 0.8 }, { hi: "st", toggleOn: "st" }, { hi: "sh", dur: 0.4 }, { press: "sh", wait: 0.8 }]) },
               { title: "Connectors", sub: "Which systems", icon: "db",
                 body: "Choose which connectors people may add, and for each tool, whether Claude can use it freely, must ask first, or is blocked. Tools that change records deserve more care than tools that read.",
-                facts: [{ label: "Allowlist", value: "Only approved connectors appear for members" }, { label: "Per tool", value: "Always allow · Needs approval · Blocked" }, { label: "By role", value: "Different rules for builders and everyone else (Enterprise)" }],
-                demo: admin("conn", "Organization settings › <b>Connectors</b> › ERP", [
+                facts: [{ label: "Allowlist", value: "Only approved connectors appear for members" }, { label: "Per tool", value: "Always allow · Always ask · Blocked" }, { label: "By role", value: "Different rules for builders and everyone else (Enterprise)" }],
+                demo: admin("conn", "Organization settings › <b>Connectors</b> › ERP › Tools", [
                   { title: "ERP connector", sub: "Available to: <b>Finance · standard</b>, <b>Finance · builders</b>", rows: [
-                    { title: "search_records", sub: "Reads records", control: "select", k: "t1", value: "Needs approval", done: "Always allow" },
-                    { title: "get_trial_balance", sub: "Reads balances", control: "select", k: "t2", value: "Needs approval", done: "Always allow" },
-                    { title: "create_journal", sub: "Changes records", control: "select", k: "t3", value: "Needs approval", done: "Needs approval" },
-                    { title: "delete_record", sub: "Changes records", control: "select", k: "t4", value: "Needs approval", done: "Blocked" }
+                    { title: "search_records", sub: "Reads records", control: "select", k: "t1", value: "Always ask", done: "Always allow" },
+                    { title: "get_trial_balance", sub: "Reads balances", control: "select", k: "t2", value: "Always ask", done: "Always allow" },
+                    { title: "create_journal", sub: "Changes records", control: "select", k: "t3", value: "Always ask", done: "Always ask" },
+                    { title: "delete_record", sub: "Changes records", control: "select", k: "t4", value: "Always ask", done: "Blocked" }
                   ] }
                 ], [{ press: "t1", dur: 0.4 }, { press: "t2", dur: 0.4 }, { hi: "t3", dur: 0.6 }, { hi: [], press: "t4", wait: 0.8 }]) },
               { title: "Plugins", sub: "Plugins and skills", icon: "skills",
@@ -242,7 +242,7 @@
         data: {
           eyebrow: "Admin checklist",
           heading: "Set these on <em>day one</em>. Review them <em>monthly</em>.",
-          left: { title: "On day one", tone: "keep", items: ["Single sign-on and a verified domain", "At least two Owners", "Capabilities on or off, with network access limited", "Approved connectors, with change tools set to Needs approval", "Data retention and sharing settings", "Spend limits and who is told when one is reached"] },
+          left: { title: "On day one", tone: "keep", items: ["Single sign-on and a verified domain", "At least two Owners", "Capabilities on or off, with network access limited", "Approved connectors, with change tools set to Always ask", "Data retention and sharing settings", "Spend limits and who is told when one is reached"] },
           right: { title: "Every month", tone: "keep", items: ["Members and leavers, and who has admin rights", "Usage by group: who needs help", "New connectors and plugins people have asked for", "Spend against limits", "Audit log exceptions", "Product changes since last month"] },
           takeaway: "Admin isn't a set-up task. <strong>It's a monthly habit.</strong>"
         }
@@ -268,7 +268,7 @@
             "For one connector you'd use, which tools are allowed, which must ask, and which are blocked?",
             "What data must never go in, how long is it kept, and how will you know if the rules are working?"
           ],
-          success: ["Every decision has an owner", "At least one tool is set to Needs approval", "A measure you'd review monthly"],
+          success: ["Every decision has an owner", "At least one tool is set to Always ask", "A measure you'd review monthly"],
           materials: ["One-page policy canvas", "Admin checklist from the last slide", "Kōwhai organisation profile"]
         }
       },
@@ -288,7 +288,7 @@
           questions: [
             {
               q: "Your AP team wants the ERP connector. Its tools can search suppliers, read bills, create draft bills and approve payments. How do you set it up?",
-              options: ["Allow every tool: the AP team are trusted", "Block the connector until IT builds a read-only version", "Allow the read tools, set draft bills to Needs approval, and block payment approval", "Allow everything, and use audit logs to check afterwards"],
+              options: ["Allow every tool: the AP team are trusted", "Block the connector until IT builds a read-only version", "Allow the read tools, set draft bills to Always ask, and block payment approval", "Allow everything, and use audit logs to check afterwards"],
               answer: 2,
               why: "Set each tool by what it can change. Reading is low risk; drafting needs a person to confirm; approving payments stays with people and your existing controls. Audit logs tell you what happened, they don't prevent it."
             },
