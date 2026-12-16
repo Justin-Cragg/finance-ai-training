@@ -140,6 +140,86 @@ WORKSHOP.chapter({
       }
     },
     {
+      layout: "screenDemo",
+      title: "Setting tool permissions",
+      theme: "dark",
+      notes: [
+        "Press → four times. This is where each person decides, tool by tool, what Claude may do through a connector without asking.",
+        "The three settings: Always allow (Claude uses the tool without asking), Needs approval (Claude asks you each time) and Blocked (Claude can't use it). Tools come in two groups, read-only and write or delete, and you can set a whole group at once or one tool inside it.",
+        "Rule of thumb: read tools can be Always allow once you trust the connector; anything that changes records stays Needs approval; anything you'd never want done is Blocked.",
+        "Owners can stop people using Always allow for connector tools at all (Organization settings > Capabilities), which the admin module covers.",
+        "Recreation, not a recording. VERIFY before each delivery: the path (Customize > Connectors > the connector > Tool permissions), the labels, the default for a new connector, and the group names."
+      ],
+      data: {
+        eyebrow: "Tool permissions",
+        heading: "You decide what it can do <em>without asking</em>.",
+        lede: "Every connector lists its tools. For each one, choose whether Claude can use it freely, must ask you first, or can't use it at all.",
+        stages: [
+          { label: "Open the connector", caption: "<b>Customize › Connectors</b>, choose the connector, then its tool permissions." },
+          { label: "Reading: Always allow", caption: "Looking things up changes nothing, so let Claude do it without asking." },
+          { label: "Changing: Needs approval", caption: "Anything that creates or updates a record waits for you to allow it." },
+          { label: "Never: Blocked", caption: "Tools you'd never want used, such as deleting records, are switched off." }
+        ],
+        takeaway: "Reads run freely. <strong>Writes wait for you.</strong>",
+        screen: { type: "screen", app: "web", title: "Claude · Customize",
+          pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "sk",
+            crumb: "Customize › Connectors › <b>ERP</b> › Tool permissions",
+            sections: [
+              { title: "Read-only tools", sub: "Look up records and reports. Change nothing.", rows: [
+                { title: "All read-only tools", control: "select", k: "g1", value: "Needs approval", done: "Always allow", options: ["Always allow", "Needs approval", "Blocked"] },
+                { title: "search_records", sub: "Find bills, suppliers and journals", control: "select", k: "r1", value: "Needs approval", done: "Always allow" },
+                { title: "run_report", sub: "Run a saved report, such as AP ageing", control: "select", k: "r2", value: "Needs approval", done: "Always allow" }
+              ] },
+              { title: "Write and delete tools", sub: "Create, change or remove records.", rows: [
+                { title: "create_journal", sub: "Draft a journal entry", control: "select", k: "w1", value: "Needs approval", done: "Needs approval" },
+                { title: "update_supplier", sub: "Change supplier details", control: "select", k: "w2", value: "Needs approval", done: "Needs approval" },
+                { title: "delete_record", sub: "Delete a transaction or record", control: "select", k: "w3", value: "Needs approval", done: "Blocked", options: ["Always allow", "Needs approval", "Blocked"] }
+              ] }
+            ] },
+          steps: [
+            { stage: 1, nav: "conn", dur: 0.9 },
+            { stage: 2, open: "g1", dur: 1.1 },
+            { stage: 2, press: ["g1", "r1", "r2"], wait: 0.6 },
+            { stage: 3, hi: ["w1", "w2"], wait: 1 },
+            { stage: 4, hi: [], open: "w3", dur: 1.1 },
+            { stage: 4, press: "w3", wait: 0.8 }
+          ] }
+      }
+    },
+    {
+      layout: "screenDemo",
+      title: "Tool permissions in a chat",
+      theme: "dark",
+      notes: [
+        "Press → four times: the same three settings, as they feel in a chat.",
+        "Stage 1: the read tool runs without a prompt. Stage 2: Claude stops and asks before drafting the journal; pause here and point at the buttons. Stage 3: Allow once lets this one through; Always allow would change the setting for next time. Stage 4: the blocked tool isn't used at all, and Claude says so.",
+        "Point out that approving is a control only if people read what they approve. The prompt shows the tool and what it will send: read it.",
+        "Recreation with Kōwhai sample data. VERIFY the approval prompt's wording and buttons before each delivery."
+      ],
+      data: {
+        eyebrow: "Tool permissions",
+        heading: "What each setting <em>feels like</em>.",
+        lede: "Same connector, same chat. Claude reads freely, stops to ask before it changes anything, and won't touch a blocked tool.",
+        stages: [
+          { label: "Always allow", caption: "The search runs straight away. You see that it ran, and what it returned." },
+          { label: "Needs approval", caption: "Claude stops and shows you the tool and what it will send. Nothing happens until you choose." },
+          { label: "You decide", caption: "<b>Allow once</b> lets this one through. <b>Always allow</b> changes the setting. <b>Deny</b> stops it." },
+          { label: "Blocked", caption: "Claude can't use the tool, so it tells you and suggests another way." }
+        ],
+        takeaway: "Approving is a control <strong>only if you read it</strong>.",
+        screen: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March freight accrual",
+          steps: [
+            { stage: 1, user: "Is there any March freight from Tūī Freight that's been delivered but not billed yet?" },
+            { stage: 1, tool: "ERP · search_records", kind: "connector", sub: "Always allow", result: "6 deliveries, 4 bills" },
+            { stage: 1, say: "Two March deliveries, <strong>$48,200</strong> in total, have no bill yet. I'll draft an accrual." },
+            { stage: 2, approve: "Claude wants to use <b>create_journal</b> from ERP", sub: "Dr Freight 48,200 · Cr Accrued expenses 48,200 · status Draft", buttons: ["Deny", "Allow once", "Always allow"], pick: 1, done: "Allowed once", hold: true, dur: 1 },
+            { stage: 3, decide: true, tool: "ERP · create_journal", kind: "connector", sub: "Approved by you", result: "Draft JE-1043" },
+            { stage: 4, user: "Also delete the duplicate Tūī Freight bill from February." },
+            { stage: 4, say: "I can't: <b>delete_record</b> is blocked for this connector. The duplicate is BILL-2291; I've added it to the AP exceptions list for someone to remove." }
+          ] }
+      }
+    },
+    {
       layout: "split",
       title: "Connecting safely",
       theme: "light",

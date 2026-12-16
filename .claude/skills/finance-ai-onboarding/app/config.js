@@ -31,6 +31,7 @@ window.WORKSHOP_CONFIG = {
      "same parts, different packaging" slide and the Copilot Studio lines in the capstone. Set it to true
      for a Copilot version. The NetSuite module is for client deliveries and is off by default. */
   chapters: {
+    admin: true,          // Administering Claude: roles, admin console, rollout (about 50 min, day 2)
     microsoft: false,
     netsuite: false
   },

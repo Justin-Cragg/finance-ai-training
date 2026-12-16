@@ -277,6 +277,60 @@ WORKSHOP.chapter({
       }
     },
     {
+      layout: "screenDemo",
+      title: "Skills in Claude",
+      theme: "dark",
+      notes: [
+        "Press → four times. This is the screen people will see when they go looking for their skills, so walk it slowly.",
+        "Point out the four kinds: your own, ones a colleague shared (off until you turn them on), ones the organisation provides (installed from the directory), and Anthropic's built-in skills for Excel, Word, PowerPoint and PDF.",
+        "If the Skills screen is missing or greyed out, Create and edit files is off under Settings → Capabilities, or an Owner has turned skills off under Organization settings → Plugins & skills.",
+        "Recreation, not a recording. VERIFY before each delivery: the path (Customize › Skills, or Plugins in the newer layout), section names, the + menu labels and the Anthropic skills list. Shared with you and Organization skills are Team and Enterprise only."
+      ],
+      data: {
+        eyebrow: "Where skills live",
+        heading: "What you'll see <em>in Claude</em>.",
+        lede: "Every skill you can use is listed in one place, with a switch to turn each one on or off.",
+        stages: [
+          { label: "Find it", caption: "<b>Customize › Skills</b>, or <b>Plugins</b> in the newer layout." },
+          { label: "Your skills", caption: "Ones you created or uploaded. Switch a skill off and Claude stops using it; it stays in the list." },
+          { label: "Shared and organisation", caption: "Colleagues can share skills with you; they start switched off. Your organisation's are installed from its directory." },
+          { label: "Add your own", caption: "<b>+ Create skill</b>: build one with Claude, or upload a skill folder as a ZIP." }
+        ],
+        takeaway: "If you can't see it here, <strong>Claude can't use it</strong>.",
+        screen: { type: "screen", app: "web", title: "Claude · Customize",
+          pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "conn",
+            crumb: "Customize › <b>Skills</b>",
+            sections: [
+              { rows: [
+                { title: "Skills", sub: "Folders of instructions, scripts and templates Claude loads when a task needs them", control: "select", k: "add", value: "+ Create skill", pick: "Upload a skill", done: "+ Create skill", options: ["Create with Claude", "Write skill instructions", "Upload a skill"] }
+              ] },
+              { title: "Personal skills", rows: [
+                { title: "intercompany-recs", sub: "Uploaded just now · Matches intercompany balances and lists differences", control: "toggle", k: "s6", on: true, rk: "upl", hidden: true },
+                { title: "flux-commentary", sub: "Uploaded 3 Dec · Variance commentary in house style", control: "toggle", k: "s1", on: true },
+                { title: "bank-rec-exceptions", sub: "Uploaded 10 Dec · Explains unmatched bank lines", control: "toggle", k: "s2" }
+              ] },
+              { title: "Shared with you", rows: [
+                { title: "board-pack-style", sub: "From James Liu · Formats board papers to the template", control: "toggle", k: "s3" }
+              ] },
+              { title: "Organization skills", rows: [
+                { title: "AP coding rules", sub: "From Kōwhai finance · Codes supplier bills to the chart of accounts", control: "button", k: "s4", label: "Install", done: "Installed" }
+              ] },
+              { title: "Anthropic", rows: [
+                { title: "Excel · Word · PowerPoint · PDF", sub: "Built in: create and edit these files", control: "toggle", k: "s5", on: true }
+              ] }
+            ] },
+          steps: [
+            { stage: 1, nav: "sk", dur: 0.9 },
+            { stage: 2, hi: "s2", toggleOn: "s2", wait: 0.6 },
+            { stage: 3, hi: "s3", toggleOn: "s3", dur: 0.7 },
+            { stage: 3, hi: [], press: "s4", wait: 0.6 },
+            { stage: 4, open: "add", dur: 1.1 },
+            { stage: 4, press: "add", dur: 0.5 },
+            { stage: 4, show: "upl", wait: 0.8 }
+          ] }
+      }
+    },
+    {
       layout: "steps",
       title: "Writing a skill",
       theme: "light",

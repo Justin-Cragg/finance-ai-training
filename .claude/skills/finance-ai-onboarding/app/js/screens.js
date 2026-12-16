@@ -106,12 +106,14 @@
     },
     /* A settings or app page: left nav plus rows of controls. Used to show how something is SET UP.
      * { kind: "form", title, nav: [{ k, label, icon }], navOn, crumb, sections: [{ title, sub, rows: [{ k, title, sub, control, value, label, done, on, hidden }] }] }
-     * control: "textarea" | "input" (typed by a `type` step) · "toggle" (`toggleOn`) · "button" (`press`) · "file" (a file row, `show` it) · "card" (title/sub with a button) */
+     * control: "textarea" | "input" (typed by a `type` step) · "toggle" (`toggleOn`) · "button" (`press`) · "select" (a dropdown showing `value`; `press` changes it to `done`; with `options`, an `open` step shows the menu first, highlighting `pick` or `done`) · "tag" (a static pill showing `value`) · "file" (a file row, `show` it) · "card" (title/sub with a button) */
     form(p) {
       const ctl = (r) => {
         if (r.control === "textarea" || r.control === "input")
           return `<span class="sc-input ${r.control === "textarea" ? "sc-ta" : ""}" data-k="${esc(r.k)}" data-val="${esc(r.value || "")}">${esc(r.initial || "")}</span>${r.placeholder ? `<i class="sc-phd">${esc(r.placeholder)}</i>` : ""}`;
         if (r.control === "toggle") return `<i class="sc-tog2" data-k="${esc(r.k)}" data-on="${r.on ? 1 : 0}"></i>`;
+        if (r.control === "select") return `<span class="sc-sel" data-k="${esc(r.k)}" data-s="idle"><span class="a">${esc(r.value || r.label || "Choose")}</span><span class="b">${esc(r.done || r.value || "")}</span><i>▾</i>${r.options ? `<span class="sc-menu">${r.options.map((o) => `<span class="${o === (r.pick || r.done || r.value) ? "is-pick" : ""}">${o === r.value ? "✓ " : ""}${esc(o)}</span>`).join("")}</span>` : ""}</span>`;
+        if (r.control === "tag") return `<span class="sc-tag" ${r.k ? `data-k="${esc(r.k)}"` : ""}>${esc(r.value || "")}</span>`;
         if (r.control === "button" || r.control === "card") return `<span class="sc-btn sc-btn--sm" data-k="${esc(r.k)}" data-s="idle"><span class="a">${esc(r.label || "Open")}</span><span class="b">✓ ${esc(r.done || "Done")}</span></span>`;
         return "";
       };
@@ -150,7 +152,7 @@
         ${s.card ? `<span class="sc-card">${ico(s.card.icon || "app")}<span><b>${esc(s.card.title)}</b><small>${esc(s.card.sub || "")}</small></span></span>` : ""}</div></div>`;
     if (s.approve != null)
       return `<div class="sc-m sc-ap" ${at} data-s="ask">${ico("shield")}<span><b>${rich(s.approve)}</b>${s.sub ? `<small>${rich(s.sub)}</small>` : ""}</span>
-        <span class="sc-apb"><i>Deny</i><i class="on">${esc(s.allow || "Allow")}</i></span><span class="sc-apd">✓ ${esc(s.done || "Allowed")}</span></div>`;
+        <span class="sc-apb">${(s.buttons || ["Deny", s.allow || "Allow"]).map((b, j, a) => `<i class="${j === (s.pick != null ? s.pick : a.length - 1) ? "on" : ""}">${esc(b)}</i>`).join("")}</span><span class="sc-apd">✓ ${esc(s.done || "Allowed")}</span></div>`;
     if (s.divider != null) return `<div class="sc-m sc-div" ${at}><span>${rich(s.divider)}</span></div>`;
     if (s.cmd != null) return `<div class="sc-m sc-cmd" ${at}><span>&gt;</span><code></code></div>`;
     if (s.out != null) return `<div class="sc-m sc-out" ${at}><code>${rich(s.out)}</code></div>`;
@@ -263,7 +265,7 @@
         t += dur + (extra.length ? 0.9 : 0.5);
       } else if (s.approve != null) {
         show(el, t);
-        tl.set(el, { attr: { "data-s": "done" } }, t + (s.dur || 1.3));
+        if (!s.hold) tl.set(el, { attr: { "data-s": "done" } }, t + (s.dur || 1.3));
         t += (s.dur || 1.3) + 0.4;
       } else if (s.divider != null) {
         $$(".sc-m").forEach((m) => { if (+m.dataset.i < i) tl.set(m, { display: "none" }, t); });
@@ -283,6 +285,8 @@
       if (s.show) [].concat(s.show).forEach((k) => byK(k).forEach((e) => show(e, t - 0.2, e.classList.contains("sc-it") ? "" : "")));
       if (s.hi && s.tool == null) hi(s.hi, t - 0.2);
       if (s.tick) [].concat(s.tick).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-done": "1" } }, t - 0.2)));
+      if (s.decide) { $$(".sc-ap").forEach((m) => { if (+m.dataset.i < i) tl.set(m, { attr: { "data-s": "done" } }, t - 0.2); }); }
+      if (s.open) [].concat(s.open).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-hi": "1", "data-s": "open" } }, t - 0.2)));
       if (s.press) [].concat(s.press).forEach((k) => byK(k).forEach((e) => { tl.set(e, { attr: { "data-hi": "1" } }, t - 0.2); tl.set(e, { attr: { "data-s": "done" } }, t + 0.35); }));
       if (s.toggleOn) [].concat(s.toggleOn).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-on": "1" } }, t + 0.25)));
       if (s.nav) $$("[data-nav]").forEach((e) => tl.set(e, { attr: { "data-on": e.dataset.nav === s.nav ? "1" : "0" } }, t - 0.2));

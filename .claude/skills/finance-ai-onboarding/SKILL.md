@@ -28,6 +28,7 @@ A two-day, in-person programme in the Deloitte workshop style. It is built on th
 | 05-skills | Skills (ends day 1) | 115 min | W4 Write your own skill |
 | 06-plugins | Plugins: commands, subagents and hooks (starts day 2) | 60 min | |
 | 07-automation | Scheduled tasks and automation | 80 min | W5 Package, schedule and guard |
+| 08-admin | Administering Claude: roles, admin console, Team or Enterprise, rollout, policy exercise (`chapters.admin`) | 50 min | Policy tabletop (15 min) |
 | 08-microsoft | Microsoft 365 Copilot and Copilot Studio (off by default: Claude-only for now) | 60 min | recorded build-along |
 | 09-design | Design, test and control | 3 hours | W6 Capstone |
 | 10-netsuite | NetSuite and the AI Connector (client module, off by default) | 60 min | |
@@ -37,7 +38,7 @@ The outline, open items and materials list are in the Claude Doc "Finance AI onb
 
 ## Tailoring a delivery
 
-- **Turn modules on or off** in `config.js` → `chapters`. The default is Claude-only (`microsoft: false`): set `microsoft: true` for a Copilot version, which also brings back the Microsoft platform views in the anatomy, the "same parts" slide and the Copilot Studio capstone lines (content uses `requires: "microsoft"` and `WORKSHOP.on("microsoft")`). For a NetSuite client set `netsuite: true`. The agenda, chapter numbers and rail update themselves.
+- **Turn modules on or off** in `config.js` → `chapters`. The default is Claude-only (`microsoft: false`): set `microsoft: true` for a Copilot version, which also brings back the Microsoft platform views in the anatomy, the "same parts" slide and the Copilot Studio capstone lines (content uses `requires: "microsoft"` and `WORKSHOP.on("microsoft")`). For a NetSuite client set `netsuite: true`. Set `admin: false` to drop the Administering Claude module for groups with no admins. The agenda, chapter numbers and rail update themselves.
 - **Client name:** set `event.client`, and swap the Kōwhai sample company in exercises if the client supplies its own data.
 - **Plans differ per group.** Every Claude feature is assumed available. Before a delivery, check which the group's plan has and hide or adjust slides that don't apply.
 - **No live sandboxes.** There is no Copilot Studio environment or ERP sandbox. Copilot Studio and NetSuite are shown with recordings (`config.videos`), and W3 and W6 use a mock ERP MCP server. Hosting for that server is an open item.

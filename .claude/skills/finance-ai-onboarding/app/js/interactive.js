@@ -486,7 +486,8 @@
         <p class="eyebrow">${rich(x.sub || "")}</p>
         <h3 class="h3 lz__st">${rich(x.title)}</h3>
         ${x.body ? `<p class="lz__sb">${rich(x.body)}</p>` : ""}
-        ${x.points ? `<ul class="lz__pts">${x.points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}`;
+        ${x.points ? `<ul class="lz__pts">${x.points.map((p) => `<li>${rich(p)}</li>`).join("")}</ul>` : ""}
+        ${x.facts ? `<dl class="lz__facts">${x.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${rich(f.value)}</dd></div>`).join("")}</dl>` : ""}`;
       const paint = () => {
         killDemo();
         const node = kids[open];
