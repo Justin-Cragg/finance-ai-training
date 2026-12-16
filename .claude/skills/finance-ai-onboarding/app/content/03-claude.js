@@ -202,7 +202,7 @@ WORKSHOP.chapter({
           title: "A new chat",
           columns: 5,
           children: [
-            { title: "Your preferences", sub: "Always loaded", icon: "user", teaser: "How you like to work: NZ English, tables over prose, flag assumptions.", body: "How you like to work: NZ English, tables over prose, flag assumptions. Set them once under <b>Settings → Your Claude → Instructions</b>.", points: ["Set once, applies to every chat", "About you, not a client"],
+            { title: "Your preferences", sub: "Always loaded", icon: "user", teaser: "How you like to work: NZ English, tables over prose, flag assumptions.", body: "How you like to work: NZ English, tables over prose, flag assumptions. Set them once under <b>Settings → Your Claude → Instructions</b>.", points: ["Set once, applies to every chat", "About you, not the business"],
               demo: WORKSHOP.demoLib.prefs },
             { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"], demo: WORKSHOP.demoLib.memory },
             { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one entity, team or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per entity, team or workstream"], demo: WORKSHOP.demoLib.knowledge },

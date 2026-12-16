@@ -51,22 +51,91 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
+      layout: "layerZoom",
       title: "Inside an MCP server",
-      theme: "light",
-      notes: "Most connectors participants meet only use tools. Resources and prompts are worth knowing about. Sign-in is where most set-up problems happen.",
+      theme: "dark",
+      notes: [
+        "Click each card to open it: a recreation shows that part as it appears in Claude, with a Kōwhai example. Walk them in order.",
+        "Most connectors people meet only offer tools. Resources and prompts are worth recognising when a server has them. Sign-in is where most set-up problems happen, and it decides what everything else can see.",
+        "Local servers run on your laptop; remote servers run in the cloud and are what most connectors use.",
+        "Recreations, not recordings. VERIFY before each delivery: where resources appear (the + menu, Add from …), how server prompts show in the / menu, and the sign-in screens, which differ by connector."
+      ],
       data: {
         eyebrow: "Inside the box",
         heading: "What an MCP server <em>offers</em>.",
-        columns: 4,
-        build: true,
-        cards: [
-          { icon: "tools", title: "Tools", body: "Actions the agent can take: run a report, read a record, create a bill." },
-          { icon: "doc", title: "Resources", body: "Data it can read, such as files or reference tables." },
-          { icon: "skills", title: "Prompts", body: "Ready-made instructions the server suggests for common tasks." },
-          { icon: "shield", title: "Sign-in", body: "Who the agent acts as. Usually OAuth, tied to a role or user." }
-        ],
-        takeaway: "Local servers run on your laptop; <strong>remote</strong> servers run in the cloud and are what most connectors use."
+        hint: "Click a part to see an example in Claude",
+        root: {
+          title: "ERP connector · MCP server",
+          columns: 4,
+          children: (function () {
+            const NAV = [{ k: "sk", label: "Skills", icon: "skills" }, { k: "cn", label: "Connectors", icon: "mcp" }, { k: "pl", label: "Plugins", icon: "app" }];
+            return [
+              { title: "Tools", sub: "Actions it can take", icon: "tools", teaser: "Actions Claude can take: run a report, read a record, draft a bill.",
+                body: "Named actions Claude can call, each with a description and the inputs it needs. Claude reads the list like a menu and picks the right one for your request.",
+                facts: [{ label: "Example", value: "search_bills, get_trial_balance, create_journal" }, { label: "You control", value: "Always allow, Always ask or Blocked, per tool" }],
+                demo: { type: "seq", items: [
+                  { type: "screen", app: "web", title: "Claude · Customize", badge: "1 · What it offers",
+                    pane: { kind: "form", navTitle: "Customize", nav: NAV, navOn: "sk", crumb: "Customize › Connectors › <b>ERP</b> › Tools", sections: [
+                      { title: "Read-only tools", rows: [
+                        { title: "search_bills", sub: "Find supplier bills by supplier, date or status", control: "tag", value: "Read", rk: "t1" },
+                        { title: "get_trial_balance", sub: "Trial balance for an entity and period", control: "tag", value: "Read", rk: "t2" }
+                      ] },
+                      { title: "Write tools", rows: [
+                        { title: "create_journal", sub: "Draft a journal entry", control: "tag", value: "Write", rk: "t3" }
+                      ] }
+                    ] },
+                    steps: [{ nav: "cn", dur: 0.8 }, { hi: "t1", wait: 0.8 }] },
+                  { type: "screen", app: "claude", badge: "2 · Claude uses it", crumb: "Kōwhai · FY27", chatTitle: "Overdue bills", steps: [
+                    { user: "Which supplier bills are more than 60 days overdue?" },
+                    { tool: "ERP · search_bills", kind: "connector", sub: "status: open · due before 15 Oct", result: "48 bills" },
+                    { say: "<strong>48 bills, $154k</strong>. The two largest suppliers make up 40% of it.", table: { cols: ["Supplier", "$k", "Bills"], rows: [["Tūī Freight", "38", "9"], ["Harbour Packaging", "24", "6"]] } }
+                  ] }
+                ] } },
+              { title: "Resources", sub: "Data it can share", icon: "doc", teaser: "Reference data Claude can read, such as the chart of accounts.",
+                body: "Read-only data the server makes available, such as the chart of accounts or the supplier list. You add a resource to a chat, like attaching a file, and it always comes straight from the system.",
+                facts: [{ label: "Example", value: "Chart of accounts, supplier master, close calendar" }, { label: "Good for", value: "Reference data that changes, so nobody uploads a stale copy" }],
+                demo: { type: "seq", items: [
+                  { type: "screen", app: "web", title: "Claude", badge: "1 · Add it to a chat",
+                    pane: { kind: "form", navTitle: "+ Add to chat", nav: [{ k: "up", label: "Upload a file", icon: "doc" }, { k: "erp", label: "Add from ERP", icon: "db" }, { k: "sp", label: "Add from SharePoint", icon: "knowledge" }], navOn: "up", crumb: "+ › <b>Add from ERP</b>", sections: [
+                      { title: "Resources", sub: "Read-only data this server shares", rows: [
+                        { title: "Chart of accounts", sub: "1,240 accounts · live", control: "button", k: "r1", label: "Add", done: "Added" },
+                        { title: "Supplier master", sub: "612 suppliers · live", control: "button", k: "r2", label: "Add", done: "Added" },
+                        { title: "Close calendar FY27", sub: "Dates and owners", control: "button", k: "r3", label: "Add", done: "Added" }
+                      ] }
+                    ] },
+                    steps: [{ nav: "erp", dur: 0.8 }, { press: "r1", wait: 0.8 }] },
+                  { type: "screen", app: "claude", badge: "2 · Claude reads it", crumb: "Kōwhai · FY27", chatTitle: "Coding check", steps: [
+                    { user: "Are these March journals coded to the right accounts?", files: ["Chart of accounts (ERP)", "Journals_Mar.xlsx"] },
+                    { tool: "Read Chart of accounts", kind: "connector", sub: "ERP resource", result: "1,240 accounts" },
+                    { say: "Three lines look miscoded: freight on account 6120 (Repairs) should be <strong>6150 Freight inwards</strong>, per the chart of accounts." }
+                  ] }
+                ] } },
+              { title: "Prompts", sub: "Ready-made requests", icon: "skills", teaser: "Ready-made requests the server suggests, such as a month-end checklist.",
+                body: "Requests the server's makers have written for common jobs. They appear in Claude's / menu with the server's name, so you can start a well-formed request in one click.",
+                facts: [{ label: "Example", value: "/erp:month-end-status, /erp:supplier-statement" }, { label: "Versus a skill", value: "A prompt starts a request; a skill teaches Claude the whole method" }],
+                demo: { type: "screen", app: "claude", badge: "In the / menu", crumb: "Kōwhai · FY27", chatTitle: "Month-end status",
+                  slash: [{ k: "q1", cmd: "/erp:month-end-status", desc: "Open items for a period", by: "ERP" }, { k: "q2", cmd: "/erp:supplier-statement", desc: "Reconcile a supplier statement", by: "ERP" }, { k: "q3", cmd: "/flux-commentary", desc: "Variance commentary", by: "Skill" }],
+                  steps: [
+                    { slash: "q1", dur: 2 },
+                    { user: "/erp:month-end-status March" },
+                    { tool: "ERP · month-end-status", kind: "connector", sub: "Server prompt", result: "6 open items" },
+                    { say: "Six items are open for March: two unposted accruals, three unreconciled bank accounts and the intercompany sign-off." }
+                  ] } },
+              { title: "Sign-in", sub: "Who it acts as", icon: "shield", teaser: "Who Claude acts as in the system: usually you, with your role.",
+                body: "When you connect, you sign in to the system itself. Claude then acts as that login, so it can see and do only what that role allows. That's why the role matters more than any instruction.",
+                facts: [{ label: "Example", value: "Signed in as role “AI AP read-only”" }, { label: "Usually", value: "OAuth: sign in once, revoke any time in Settings" }],
+                demo: { type: "seq", items: [
+                  { type: "screen", app: "web", noRail: true, title: "Sign in · ERP", badge: "1 · Connect", pane: { kind: "page", url: "login.erp.example.com/oauth", title: "Allow Claude to access ERP?", fields: [{ k: "u", label: "User", value: "mere.tane@kowhai.co.nz" }, { k: "ro", label: "Role", value: "AI AP read-only" }], button: "Allow", done: "Connected" }, steps: [{ type: ["u", "ro"] }, { press: "submit", wait: 0.8 }] },
+                  { type: "screen", app: "claude", badge: "2 · Only what the role allows", crumb: "Kōwhai · FY27", chatTitle: "Pay run", steps: [
+                    { user: "Approve this week's supplier pay run." },
+                    { tool: "ERP · approve_payment", kind: "connector", sub: "Role: AI AP read-only", result: "Not permitted" },
+                    { say: "I can't: the role this connector signs in with is read-only, so the ERP refused. The pay run needs an approver in the ERP." }
+                  ] }
+                ] } }
+            ];
+          })()
+        },
+        takeaway: "Tools <strong>act</strong>, resources <strong>inform</strong>, prompts <strong>start</strong>, sign-in <strong>limits</strong>."
       }
     },
     {

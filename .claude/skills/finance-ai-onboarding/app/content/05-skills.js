@@ -27,7 +27,7 @@ WORKSHOP.chapter({
   title: "Skills",
   short: "Skills",
   summary: "Packaged know-how Claude loads when it's relevant. <b>W4</b> Write your own skill.",
-  duration: "115 min",
+  duration: "100 min",
   lede: "How to teach Claude to do a task your way, every time.",
   openerNotes: "For an audit audience: a skill is a work programme. That analogy carries the whole chapter.",
   slides: [
@@ -170,60 +170,6 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "processMap",
-      title: "Where should it live?",
-      theme: "dark",
-      notes: [
-        "Press → to walk the questions, or click any box. Ask the room for an example at each stop: something about them, something about one client, a procedure, something the team needs.",
-        "This is the decision participants make most often after today. The table on the next slide is the reference version."
-      ],
-      data: {
-        eyebrow: "Deciding where context goes",
-        heading: "Four questions. <em>One right home.</em>",
-        lanes: ["Ask", "Lives in", "Or"],
-        zoom: 1.2,
-        steps: [
-          { id: "q1", title: "Is it about you?", sub: "Your role, your style", kind: "decision", lane: 0, col: 0, next: ["mem", "q2"], labels: { mem: "yes", q2: "no" }, detail: { body: "Things that are true whichever client or task you're on: how you like output laid out, your role, your team." } },
-          { id: "mem", title: "Preferences and memory", sub: "Settings · automatic", kind: "human", icon: "user", lane: 1, col: 0.6, next: [], detail: { body: "Put stable preferences in your settings. Memory picks up the rest as you work.", points: ["Example: “tables first, NZ English”", "Review memory every quarter"] } },
-          { id: "q2", title: "About one entity or workstream?", sub: "Facts, files, style", kind: "decision", lane: 0, col: 1.2, next: ["proj", "q3"], labels: { proj: "yes", q3: "no" }, detail: { body: "Facts and files that only matter for one entity, team or workstream." } },
-          { id: "proj", title: "Project", sub: "Instructions and files", kind: "doc", icon: "knowledge", lane: 1, col: 1.8, next: [], detail: { body: "Project instructions for the facts and style; Project files for the TBs, policies and prior packs.", points: ["Example: Kōwhai's year end and materiality", "One Project per client keeps memory separate too"] } },
-          { id: "q3", title: "A procedure you'll repeat?", sub: "Same steps, many times", kind: "decision", lane: 0, col: 2.4, next: ["skill", "prompt"], labels: { skill: "yes", prompt: "no" }, detail: { body: "Steps you'd follow the same way every time, whichever client it's for." } },
-          { id: "prompt", title: "Just the prompt", sub: "One-off", kind: "human", icon: "llm", lane: 2, col: 3, next: [], detail: { body: "A one-off request doesn't need setting up. Brief it well and move on.", points: ["If you type it three times, it's a skill"] } },
-          { id: "skill", title: "Skill", sub: "How the work is done", kind: "agent", icon: "skills", lane: 1, col: 3, next: ["q4"], detail: { body: "Write the procedure once as a skill. It works in every Project and reads that Project's facts.", points: ["Example: flux commentary, accrual journals"] } },
-          { id: "q4", title: "Does the team need it too?", sub: "Shared and controlled", kind: "decision", lane: 0, col: 3.6, next: ["plugin"], labels: { plugin: "yes" }, detail: { body: "When others should use the same skill, with the same connectors and controls." } },
-          { id: "plugin", title: "Plugin", sub: "The team's toolkit", kind: "control", icon: "shield", lane: 1, col: 4.2, next: [], detail: { body: "Package skills, connectors, commands and hooks so everyone installs the same version. Module 6.", points: ["Owned, versioned, reviewed"] } }
-        ]
-      }
-    },
-    {
-      layout: "compare",
-      title: "Prompt, memory, Project, skill or plugin",
-      theme: "light",
-      notes: "The reference version of the decision flow on the previous slide. Rule of thumb: if you've typed it three times, make it a skill. VERIFY memory behaviour before each delivery.",
-      data: {
-        eyebrow: "Where should it live?",
-        heading: "Five places to put context. <em>Pick the right one.</em>",
-        columns: [
-          { tier: "Once", title: "Prompt" },
-          { tier: "About you", title: "Preferences and memory" },
-          { tier: "One workstream", title: "Project instructions" },
-          { tier: "One task, anywhere", title: "Skill" },
-          { tier: "A team's toolkit", title: "Plugin" }
-        ],
-        groups: [
-          { label: "Scope", rows: [
-            { label: "Applies to", cells: [{ t: "This message" }, { t: "Your chats" }, { t: "Chats in this Project" }, { t: "Any chat where the task comes up" }, { t: "Everyone who installs it" }] },
-            { label: "Best for", cells: [{ t: "One-off requests" }, { t: "Your style and role" }, { t: "Business context and style" }, { t: "A repeatable procedure" }, { t: "Skills, connectors and commands together" }] }
-          ] },
-          { label: "Effort", rows: [
-            { label: "Set-up", cells: [{ t: "None", m: 1 }, { t: "Minutes", m: 1 }, { t: "Minutes", m: 2 }, { t: "An hour", m: 3 }, { t: "Half a day", m: 4 }] },
-            { label: "Reuse", cells: [{ t: "None", m: 1 }, { t: "Every chat", m: 3 }, { t: "Within the Project", m: 2 }, { t: "High", m: 4 }, { t: "Highest", m: 5 }] }
-          ] }
-        ],
-        takeaway: "Typed it three times? <strong>Make it a skill.</strong>"
-      }
-    },
-    {
       layout: "layerZoom",
       title: "Skill finder",
       theme: "dark",
@@ -331,6 +277,38 @@ WORKSHOP.chapter({
       }
     },
     {
+      layout: "screenDemo",
+      title: "Using a skill",
+      theme: "dark",
+      notes: [
+        "Press → three times. Two ways to use a skill: just ask, and Claude picks the skill whose description matches; or type / and choose it by name, which is the sure way when you know which one you want.",
+        "Stage 3: point at the Skill line in the reply. That's how you know it was used. If it's missing, the description didn't match how you asked: the fix is in the description, which W4 covers.",
+        "Recreation with Kōwhai sample data. VERIFY before each delivery that skills appear in the / menu on the group's surface (Claude apps, Cowork and Claude Code all list them at time of writing)."
+      ],
+      data: {
+        eyebrow: "Using a skill",
+        heading: "Just ask, or <em>call it by name</em>.",
+        lede: "Claude picks a skill when your request matches its description. When you know which one you want, type / and choose it.",
+        stages: [
+          { label: "Just ask", caption: "Describe the task in your own words. Claude matches it to the skill's description and loads it." },
+          { label: "Or type /", caption: "The / menu lists your skills by name. Pick one and add what it needs, such as the period." },
+          { label: "Check it was used", caption: "The reply shows a <b>Skill</b> line. No line means it didn't load: fix the description." }
+        ],
+        takeaway: "If you know the skill, <strong>call it by name</strong>. It's the sure way.",
+        screen: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March close",
+          slash: [{ k: "q1", cmd: "/flux-commentary", desc: "Variance commentary in house style", by: "Skill" }, { k: "q2", cmd: "/bank-rec-triage", desc: "Explain unmatched bank lines", by: "Skill" }, { k: "q3", cmd: "/accrual-journals", desc: "Draft accruals from timesheets and POs", by: "Skill" }],
+          steps: [
+            { stage: 1, user: "Can you write up why March freight and wages moved?" },
+            { stage: 1, tool: "flux-commentary", kind: "skill", sub: "Matched your request" },
+            { stage: 1, say: "<strong>Freight +$48k (40%)</strong>: volume and fuel surcharge. <strong>Wages +$96k (8%)</strong>: two new production roles." },
+            { stage: 2, slash: "q2", dur: 2.2 },
+            { stage: 2, user: "/bank-rec-triage yesterday's unmatched lines" },
+            { stage: 3, tool: "bank-rec-triage", kind: "skill", sub: "Called by name" },
+            { stage: 3, say: "17 unmatched lines. 11 are timing differences that clear within 3 days; 6 need a look, listed below.", list: ["4 card fees with no GL code", "2 receipts with no matching invoice"] }
+          ] }
+      }
+    },
+    {
       layout: "steps",
       title: "Writing a skill",
       theme: "light",
@@ -380,7 +358,7 @@ WORKSHOP.chapter({
       notes: [
         "Day 1 close. One scenario at a time: let the room vote, press → for the answer, → again for the next. Then ask each person for one thing they'll try before tomorrow.",
         "Questions map to: 1 skill descriptions, 2 connector permissions, 3 and 4 where context lives, 5 memory and client separation.",
-        "VERIFY the Project memory setting referred to in question 5 before each delivery."
+        "After each answer, the panel on the right shows where the change is made: point at it. VERIFY the Project memory setting referred to in question 5 before each delivery."
       ],
       data: {
         eyebrow: "End of day 1",
@@ -391,31 +369,36 @@ WORKSHOP.chapter({
             q: "You wrote a skill for bank reconciliation exceptions. You ask “can you sort out the bank rec issues for March?” and Claude does the task without using the skill. What's the most likely fix?",
             options: ["Rename the skill's folder", "Rewrite the description to say what it does and when to use it, in the words people actually use", "Paste the skill into the prompt each time", "Add more steps to the skill"],
             answer: 1,
-            why: "Claude only sees the name and description until it decides to use a skill. If the description doesn't match how people ask, the skill never loads."
+            why: "Claude only sees the name and description until it decides to use a skill. If the description doesn't match how people ask, the skill never loads.",
+            fix: { where: "skills/bank-rec-triage/<b>SKILL.md</b>, the description at the top", lines: [{ text: "---" }, { text: "name: bank-rec-triage" }, { del: "description: Bank reconciliation exception handling procedure." }, { add: "description: Explains unmatched bank lines and drafts fixes." }, { add: "  Use when someone asks to sort out, check or explain bank" }, { add: "  rec issues, unmatched lines or bank exceptions." }, { text: "---" }] }
           },
           {
             q: "Your accounts payable agent connects to the ERP through an MCP server. A colleague suggests signing in with the system administrator account “so it never hits a permissions error”. What do you say?",
             options: ["Fine, as long as it's only for testing", "Use your own login so it sees what you see", "Use a dedicated role that can only read AP and draft bills", "Use admin, but add a hook to block deletes"],
             answer: 2,
-            why: "The server acts as whichever role signs in. Give each agent the least access its job needs, and test with that role from the start."
+            why: "The server acts as whichever role signs in. Give each agent the least access its job needs, and test with that role from the start.",
+            fix: { where: "<b>Customize › Connectors › ERP</b>, then sign in again with the agent's own role", lines: [{ del: "Signed in as: sysadmin (Administrator)" }, { add: "Signed in as: ai.ap@kowhai.co.nz" }, { add: "Role: AI AP · read AP, draft bills" }, { text: "Tools: search_bills Always allow · create_bill Always ask" }] }
           },
           {
             q: "You look after month-end for two companies. Each has its own year end, materiality and board-pack style. Where should that information live?",
             options: ["In your personal preferences", "In memory, so Claude picks it up", "In one skill that covers both companies", "In a separate Project for each company"],
             answer: 3,
-            why: "Facts about one company are Project context. Separate Projects keep each one's instructions, files and memory apart."
+            why: "Facts about one company are Project context. Separate Projects keep each one's instructions, files and memory apart.",
+            fix: { where: "<b>Projects › New project</b>, one for each company, then its <b>Instructions</b>", lines: [{ text: "Kōwhai Ltd · FY27 › Instructions" }, { add: "Year end 31 March. Materiality $50k or 10%." }, { add: "Board pack: numbers first, one page of commentary." }, { text: "Tūī Holdings · FY27 › Instructions" }, { add: "Year end 30 June. Materiality $25k." }, { add: "Board pack: the group template, with segment notes." }] }
           },
           {
             q: "Every month you follow the same nine steps to prepare accrual journals, for every entity you look after. You keep pasting the steps into chats. What should you do?",
             options: ["Turn the steps into a skill", "Copy the steps into each entity's Project instructions", "Ask Claude to remember the steps", "Keep pasting them: it works"],
             answer: 0,
-            why: "A procedure you repeat across entities is a skill. Each Project supplies the entity's facts; the skill supplies the method. Memory isn't a reliable place for a procedure."
+            why: "A procedure you repeat across entities is a skill. Each Project supplies the entity's facts; the skill supplies the method. Memory isn't a reliable place for a procedure.",
+            fix: { where: "A new skill: <b>skills/accrual-journals/SKILL.md</b>, uploaded under <b>Customize › Skills</b>", lines: [{ add: "---" }, { add: "name: accrual-journals" }, { add: "description: Prepares month-end accruals for any entity." }, { add: "  Use when asked for accruals or accrual journals." }, { add: "---" }, { add: "1. Read the entity's Project for its chart and thresholds." }, { add: "2. … the nine steps, written once …" }] }
           },
           {
             q: "Drafting in your Hamilton site's Project, Claude mentions a supplier pricing detail that you only ever discussed in the Auckland entity's work. What's the most likely cause, and the fix?",
             options: ["It made it up: retry the answer", "Memory carried across: keep each Project's memory separate from your account memory, and review what's saved", "The connector is leaking data between Projects", "Nothing to fix: that's how memory is meant to work"],
             answer: 1,
-            why: "Memory can carry between chats unless a Project is set to keep its memory separate. For sensitive work, separate the Projects, follow your organisation's AI policy, and review memory regularly."
+            why: "Memory can carry between chats unless a Project is set to keep its memory separate. For sensitive work, separate the Projects, follow your organisation's AI policy, and review memory regularly.",
+            fix: { where: "<b>Settings › Your Claude › Memory › Claude's memory › Open</b>, and the Project's memory setting", lines: [{ del: "Auckland: supplier X gets a 4% volume rebate" }, { text: "Hamilton site Project · Memory" }, { add: "Keep this Project's memory separate" }] }
           }
         ]
       }

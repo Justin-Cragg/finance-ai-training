@@ -918,7 +918,10 @@
             <p class="ck__n micro">Question ${i + 1}</p>
             <h3 class="ck__text">${rich(q.q)}</h3>
             <ol class="ck__opts">${q.options.map((o, j) => `<li><button class="ck__opt" data-o="${j}"><span class="ck__l">${String.fromCharCode(65 + j)}</span><span>${rich(o)}</span></button></li>`).join("")}</ol>
-            <p class="ck__why">${rich(q.why || "")}</p>
+            ${q.fix ? `<div class="ck__foot"><p class="ck__why">${rich(q.why || "")}</p>
+              <div class="ck__fix"><p class="ck__fixh"><b>${esc(d.fixLabel || "Where to change it")}</b><span>${rich(q.fix.where || "")}</span></p>
+                <div class="ck__fixc">${(q.fix.lines || []).map((l) => `<div class="${l.del != null ? "is-del" : l.add != null ? "is-add" : ""}"><i>${l.del != null ? "−" : l.add != null ? "+" : ""}</i><span>${rich(l.del != null ? l.del : l.add != null ? l.add : l.text || "")}</span></div>`).join("")}</div></div></div>`
+              : `<p class="ck__why">${rich(q.why || "")}</p>`}
           </article>`)
           .join("")}</div>
       </div>`;
@@ -934,14 +937,14 @@
           b.classList.toggle("is-right", j === q.answer);
           b.classList.toggle("is-wrong", picked != null && j === picked && j !== q.answer);
         });
-        const why = c.querySelector(".ck__why");
-        animate && !RM() ? g.fromTo(why, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }) : g.set(why, { autoAlpha: 1 });
+        const why = c.querySelectorAll(".ck__why, .ck__fix");
+        animate && !RM() ? g.fromTo(why, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.25, ease: "power3.out" }) : g.set(why, { autoAlpha: 1 });
       };
       const hide = (i) => {
         const c = cards[i];
         c.classList.remove("is-revealed");
         c.querySelectorAll(".ck__opt").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-        g.set(c.querySelector(".ck__why"), { autoAlpha: 0 });
+        g.set(c.querySelectorAll(".ck__why, .ck__fix"), { autoAlpha: 0 });
       };
       cards.forEach((c, i) => c.querySelectorAll(".ck__opt").forEach((b) => (b.onclick = () => reveal(i, +b.dataset.o, true))));
       if (d.oneAtATime) {

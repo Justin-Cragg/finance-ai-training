@@ -454,3 +454,18 @@
 .bc__chip.is-on { background: var(--d-green); border-color: var(--d-green); color: #000; font-weight: 600; }
 .bc__why { flex-basis: 100%; margin-top: 10px; min-height: 3em; color: var(--fg-2); font-size: 1.02rem; line-height: 1.5; }
 .bc__why b { color: var(--fg); }
+
+/* check: where the fix is made (question `fix`) */
+.ck__foot { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; padding-top: 14px; border-top: 1px solid var(--line); }
+.ck__foot .ck__why { margin-top: 0; padding-top: 0; border-top: 0; }
+.ck__fix { visibility: hidden; opacity: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2, rgba(127,127,127,.06)); overflow: hidden; }
+.ck__fixh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: var(--fs-small); color: var(--fg-2); }
+.ck__fixh > b { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+.ck__fixh > span b { font-weight: 600; color: var(--fg); }
+.ck__fixc { padding: 8px 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .86rem; line-height: 1.55; }
+.ck__fixc > div { display: flex; gap: 10px; padding: 1px 14px; }
+.ck__fixc i { font-style: normal; width: 1ch; flex: none; color: var(--fg-3, var(--fg-2)); }
+.ck__fixc .is-del { background: rgba(220, 60, 60, .12); text-decoration: line-through; text-decoration-color: rgba(220, 60, 60, .6); color: var(--fg-2); }
+.ck__fixc .is-del i { color: #d9534f; }
+.ck__fixc .is-add { background: rgba(134, 188, 37, .16); }
+.ck__fixc .is-add i { color: var(--accent-text); }

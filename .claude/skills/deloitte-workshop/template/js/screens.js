@@ -189,7 +189,7 @@
         <div class="sc-msgs">${steps.map((s, i) => stepHTML(s, i, app)).join("")}</div>
         ${A.placeholder ? `<div class="sc-comp">${spec.slash ? `<div class="sc-slash" data-hidden>${spec.slash.map((c) => `<div class="sc-sl2" ${c.k ? `data-k="${esc(c.k)}"` : ""}><b>${esc(c.cmd)}</b><span>${esc(c.desc || "")}</span>${c.by ? `<small>${esc(c.by)}</small>` : ""}</div>`).join("")}</div>` : ""}<span class="sc-in"></span><span class="sc-ph0">${esc(spec.placeholder || A.placeholder)}</span><span class="sc-send">↑</span></div>` : ""}
       </div>`;
-    const rail = app === "claude" || app === "cowork" || app === "web" ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
+    const rail = !spec.noRail && (app === "claude" || app === "cowork" || app === "web") ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
     /* frame: "browser" (a browser tab and address bar, for the web app) · "phone" (a mobile app in a phone) · default: a desktop window */
     const frame = spec.frame || "";
     const badge = spec.badge ? `<em class="${spec.badgeStep ? "is-step" : ""}">${esc(spec.badge)}</em>` : "";

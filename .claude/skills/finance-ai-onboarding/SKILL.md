@@ -25,8 +25,9 @@ A two-day, in-person programme in the Deloitte workshop style. It is built on th
 | 02-anatomy | Anatomy of an agent (five parts, where each comes from in Claude, architecture diagram) | 45 min | |
 | 03-claude | Claude in depth (Projects, memory, artifacts, Code vs Cowork) | 110 min | W2 Build an artifact |
 | 04-mcp | MCP servers and connectors | 75 min | W3 Connect and query |
-| 05-skills | Skills (ends day 1) | 115 min | W4 Write your own skill |
+| 05-skills | Skills, including using a skill by name or / (ends day 1) | 100 min | W4 Write your own skill |
 | 06-plugins | Plugins: commands, subagents and hooks (starts day 2) | 60 min | |
+| 06-when-to-use | When to use what: where context lives, and prompt vs memory vs Project vs skill vs plugin (chapter id `choose`) | 15 min | |
 | 07-automation | Scheduled tasks: the Scheduled page, setting up by chat or manually, cloud or your computer, approvals, fresh-start prompts | 80 min | W5 Package, schedule and guard |
 | 08-admin | Administering Claude: roles, admin console, Team or Enterprise, rollout, policy exercise (`chapters.admin`) | 50 min | Policy tabletop (15 min) |
 | 08-microsoft | Microsoft 365 Copilot and Copilot Studio (off by default: Claude-only for now) | 60 min | recorded build-along |

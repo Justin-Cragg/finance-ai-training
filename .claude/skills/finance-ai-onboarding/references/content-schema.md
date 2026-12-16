@@ -273,6 +273,7 @@ data: { columns: 3, oneAtATime: false, questions: [ { q: "…", options: ["…",
 
 - Each → press reveals the next answer and its `why`. Clicking an option reveals that question.
 - `oneAtATime: true` shows one large question at a time, for longer scenario questions with four options: → reveals the answer, the next → moves on, and numbered dots jump between questions.
+- `fix` on a question (optional) shows where the change is made, beside the explanation, when the answer is revealed: `fix: { where: "skills/x/<b>SKILL.md</b>, the description", lines: [{ text: "---" }, { del: "old line" }, { add: "new line" }] }`. `del` lines are struck through in red, `add` lines are green. `d.fixLabel` changes the heading (default "Where to change it"). Keep lines under about 60 characters and to seven lines or fewer.
 
 ## Config (`config.js`)
 
