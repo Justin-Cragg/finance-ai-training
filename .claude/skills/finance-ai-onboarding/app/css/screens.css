@@ -328,3 +328,18 @@
 .sc-ln code { font-family: inherit; color: var(--sc-fg); overflow: hidden; text-overflow: ellipsis; }
 .sc-ln.is-add { background: rgba(38,137,13,.22); }
 .sc-ln.is-add i { color: #86bc25; }
+
+/* file pane: a file open beside the chat, with "Edit with Claude" on a selection */
+.sc-pane--file { position: relative; gap: 0; padding: 0; background: var(--sc-bg); }
+.sc-fileh { display: flex; align-items: center; gap: .5em; padding: .7em 1em; border-bottom: 1px solid var(--sc-line); }
+.sc-fileh svg { width: 1.1em; height: 1.1em; }
+.sc-fileh small { margin-left: auto; color: var(--sc-fg3); font-size: .82em; }
+.sc-filec { padding: .6em 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; line-height: 1.7; }
+.sc-fl { padding: 0 1em; white-space: pre-wrap; transition: background-color .3s; }
+.sc-fl code { font-family: inherit; color: var(--sc-fg); }
+.sc-fl[data-hi="1"] { background: rgba(44,132,219,.28); }
+.sc-fl.is-add { background: rgba(38,137,13,.2); }
+.sc-edit { display: flex; position: absolute; left: 1em; right: 1em; top: 9.4em; flex-direction: column; gap: .45em; padding: .7em .8em; border-radius: .7em; background: var(--sc-bg2); border: 1px solid var(--sc-line); box-shadow: 0 10px 30px rgba(0,0,0,.28); z-index: 3; }
+.sc-edit b { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .92em; }
+.sc-edit b svg { width: 1em; height: 1em; color: #d97757; }
+.sc-edit .sc-input { background: var(--sc-bg); border-color: var(--sc-line); color: var(--sc-fg); border-radius: .5em; }

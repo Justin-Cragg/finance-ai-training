@@ -58,6 +58,14 @@
         <div class="sc-ide__ed"><div class="sc-ide__tabs"><span>${esc(p.tab || "")}</span></div>
         <div class="sc-ide__code">${(p.lines || []).map((l, i) => `<div class="sc-ln ${l.add ? "is-add" : ""}" ${l.k ? `data-k="${esc(l.k)}"` : ""} ${l.hidden ? "data-hidden" : ""}><i>${i + 1}</i><code>${esc(l.text || "")}</code></div>`).join("")}</div></div></div>`;
     },
+    /* A file open beside the chat, e.g. a skill's SKILL.md: { kind: "file", title, path, lines: [{ k, text, hidden, add }], pop: { k, label, value } }
+     * `hi` a line to select it, `show` the pop ("Edit with Claude" plus a request box; a `type` step on pop.k + "-in" types the request), then `hide` old lines and `show` new ones. */
+    file(p) {
+      const pk = (p.pop && p.pop.k) || "edit";
+      return `<div class="sc-fileh">${ico("doc")}<b>${esc(p.title || "")}</b>${p.path ? `<small>${esc(p.path)}</small>` : ""}</div>
+        <div class="sc-filec">${(p.lines || []).map((l) => `<div class="sc-fl ${l.add ? "is-add" : ""}" ${l.k ? `data-k="${esc(l.k)}"` : ""} ${l.hidden ? "data-hidden" : ""}><code>${esc(l.text || "")}</code></div>`).join("")}</div>
+        ${p.pop ? `<div class="sc-edit" data-k="${esc(pk)}" data-hidden><b>${ico("spark")}${esc(p.pop.label || "Edit with Claude")}</b><span class="sc-input" data-k="${esc(pk)}-in" data-val="${esc(p.pop.value || "")}"></span></div>` : ""}`;
+    },
     folder(p) {
       return `<div class="sc-ph">${ico(p.icon || "skills")}<b>${esc(p.title || "")}</b>${p.badge ? `<span class="sc-badge">${esc(p.badge)}</span>` : ""}</div>
         <div class="sc-tree">${(p.lines || []).map((x) => item(x, `<span style="--d:${x.depth || 0}">${x.dir ? "▸ " : ""}${esc(x.text)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}`, "sc-tline")).join("")}</div>`;
@@ -315,6 +323,8 @@
       if (s.decide) { $$(".sc-ap").forEach((m) => { if (+m.dataset.i < i) tl.set(m, { attr: { "data-s": "done" } }, t - 0.2); }); }
       if (s.open) [].concat(s.open).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-hi": "1", "data-s": "open" } }, t - 0.2)));
       if (s.press) [].concat(s.press).forEach((k) => byK(k).forEach((e) => { tl.set(e, { attr: { "data-hi": "1" } }, t - 0.2); tl.set(e, { attr: { "data-s": "done" } }, t + 0.35); }));
+      if (s.toggleOff) [].concat(s.toggleOff).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-on": "0" } }, t + 0.25)));
+      if (s.hide) [].concat(s.hide).forEach((k) => byK(k).forEach((e) => { tl.to(e, { opacity: 0, duration: 0.3, immediateRender: false }, t - 0.2); tl.set(e, { display: "none" }, t + 0.1); }));
       if (s.toggleOn) [].concat(s.toggleOn).forEach((k) => byK(k).forEach((e) => tl.set(e, { attr: { "data-on": "1" } }, t + 0.25)));
       if (s.nav) $$("[data-nav]").forEach((e) => tl.set(e, { attr: { "data-on": e.dataset.nav === s.nav ? "1" : "0" } }, t - 0.2));
       if (s.version) {

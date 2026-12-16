@@ -469,3 +469,16 @@
 .ck__fixc .is-del i { color: #d9534f; }
 .ck__fixc .is-add { background: rgba(134, 188, 37, .16); }
 .ck__fixc .is-add i { color: var(--accent-text); }
+
+/* Check answers with a Claude screen: on reveal the card splits into the question (left) and the fix being made (right) */
+.ck--one .ck__q.has-demo.is-revealed { width: 100%; min-height: 620px; display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 32px; padding: 28px 32px; }
+.ck__main { display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.ck__demo { display: none; }
+.has-demo.is-revealed .ck__demo { display: flex; flex-direction: column; min-height: 0; }
+.ck__stage { position: relative; flex: 1; min-height: 0; padding: 12px; }
+.ck__stage .dm { height: 100%; }
+.ck__stage .sc { font-size: 13px; }
+.has-demo.is-revealed .ck__text { font-size: 1.22rem; line-height: 1.4; }
+.has-demo.is-revealed .ck__opts { grid-template-columns: 1fr; }
+.has-demo.is-revealed .ck__opts li:has(.ck__opt:not(.is-right):not(.is-wrong)) { display: none; }
+.has-demo.is-revealed .ck__why { margin-top: 0; font-size: 1.02rem; }

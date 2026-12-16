@@ -358,7 +358,7 @@ WORKSHOP.chapter({
       notes: [
         "Day 1 close. One scenario at a time: let the room vote, press → for the answer, → again for the next. Then ask each person for one thing they'll try before tomorrow.",
         "Questions map to: 1 skill descriptions, 2 connector permissions, 3 and 4 where context lives, 5 memory and client separation.",
-        "After each answer, the panel on the right shows where the change is made: point at it. VERIFY the Project memory setting referred to in question 5 before each delivery."
+        "After each answer, the right side plays the fix being made in Claude: talk it through. Recreations, not recordings. VERIFY before each delivery: Edit with Claude on a skill file, the connector Disconnect/Connect flow, the Project instructions screen, Create with Claude for skills, the Project memory toggle (Use account memory) and Settings › Your Claude › Your memory topics."
       ],
       data: {
         eyebrow: "End of day 1",
@@ -370,35 +370,114 @@ WORKSHOP.chapter({
             options: ["Rename the skill's folder", "Rewrite the description to say what it does and when to use it, in the words people actually use", "Paste the skill into the prompt each time", "Add more steps to the skill"],
             answer: 1,
             why: "Claude only sees the name and description until it decides to use a skill. If the description doesn't match how people ask, the skill never loads.",
-            fix: { where: "skills/bank-rec-triage/<b>SKILL.md</b>, the description at the top", lines: [{ text: "---" }, { text: "name: bank-rec-triage" }, { del: "description: Bank reconciliation exception handling procedure." }, { add: "description: Explains unmatched bank lines and drafts fixes." }, { add: "  Use when someone asks to sort out, check or explain bank" }, { add: "  rec issues, unmatched lines or bank exceptions." }, { text: "---" }] }
+            fix: { where: "<b>Customize › Skills › bank-rec-triage</b>: select the description, then <b>Edit with Claude</b>", demo: { type: "screen", app: "claude", crumb: "Customize › Skills", chatTitle: "bank-rec-triage", noRail: true,
+              pane: { kind: "file", wide: true, title: "SKILL.md", path: "bank-rec-triage", lines: [{ text: "---" }, { text: "name: bank-rec-triage" }, { k: "d0", text: "description: Bank reconciliation exception handling procedure." }, { k: "d1", add: true, hidden: true, text: "description: Explains unmatched bank lines and drafts fixes. Use when someone asks to sort out, check or explain bank rec issues or unmatched lines." }, { text: "---" }, { text: "" }, { text: "1. Load the bank statement and GL for the period." }, { text: "2. Match on amount, date and reference." }, { text: "3. Explain each unmatched line and draft a fix." }],
+                pop: { k: "edit", label: "Edit with Claude", value: "Say what it does and when to use it, in the words people ask with" } },
+              steps: [
+                { hi: "d0", dur: 0.9 },
+                { show: "edit", dur: 0.5 },
+                { type: "edit-in" },
+                { say: "Updated the description so it matches how people ask: sort out, check or explain bank rec issues.", hide: ["edit", "d0"], show: "d1", hi: "d1" },
+                { divider: "Test it in a new chat" },
+                { user: "Can you sort out the bank rec issues for March?" },
+                { tool: "bank-rec-triage", kind: "skill", sub: "Matched your request" }
+              ] } }
           },
           {
             q: "Your accounts payable agent connects to the ERP through an MCP server. A colleague suggests signing in with the system administrator account “so it never hits a permissions error”. What do you say?",
             options: ["Fine, as long as it's only for testing", "Use your own login so it sees what you see", "Use a dedicated role that can only read AP and draft bills", "Use admin, but add a hook to block deletes"],
             answer: 2,
             why: "The server acts as whichever role signs in. Give each agent the least access its job needs, and test with that role from the start.",
-            fix: { where: "<b>Customize › Connectors › ERP</b>, then sign in again with the agent's own role", lines: [{ del: "Signed in as: sysadmin (Administrator)" }, { add: "Signed in as: ai.ap@kowhai.co.nz" }, { add: "Role: AI AP · read AP, draft bills" }, { text: "Tools: search_bills Always allow · create_bill Always ask" }] }
+            fix: { where: "<b>Customize › Connectors › ERP</b>: disconnect, then connect again with the agent's own login", demo: { type: "seq", items: [
+              { type: "screen", app: "web", title: "Claude · Customize", badge: "1 · Disconnect the admin login",
+                pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "conn", crumb: "Customize › Connectors › <b>ERP</b>",
+                  sections: [{ title: "ERP", sub: "Custom connector · erp.kowhai.co.nz/mcp", rows: [
+                    { title: "Connected", sub: "Signed in as <b>sysadmin</b> · Administrator", control: "button", k: "disc", label: "Disconnect", done: "Disconnected", rk: "r1" },
+                    { title: "Not connected", sub: "Sign in to use this connector", control: "button", k: "conn", label: "Connect", done: "Opening sign-in", rk: "r2", hidden: true }
+                  ] }] },
+                steps: [{ press: "disc", wait: 0.6 }, { hide: "r1", show: "r2", dur: 0.6 }, { press: "conn", wait: 0.8 }] },
+              { type: "screen", app: "web", title: "ERP · Sign in", noRail: true, badge: "2 · Sign in as the agent's role",
+                pane: { kind: "page", url: "erp.kowhai.co.nz/oauth/authorize", title: "Sign in to allow Claude to use ERP", fields: [{ label: "Username", k: "u", value: "ai.ap@kowhai.co.nz" }, { label: "Password", k: "pw", value: "••••••••••••" }], button: "Sign in and allow", buttonK: "go", done: "Allowed: AI AP (read AP, draft bills)" },
+                steps: [{ type: "u" }, { type: "pw" }, { press: "go", wait: 1.2 }] },
+              { type: "screen", app: "web", title: "Claude · Customize", badge: "3 · Check the tools",
+                pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "conn", crumb: "Customize › Connectors › <b>ERP</b>",
+                  sections: [{ title: "ERP", sub: "Signed in as <b>ai.ap</b> · role AI AP", rows: [
+                    { title: "search_bills", sub: "Read-only", control: "select", k: "t1", value: "Always allow" },
+                    { title: "create_bill", sub: "Write", control: "select", k: "t2", value: "Always ask" },
+                    { title: "approve_payment", sub: "Not allowed for this role", control: "tag", value: "Unavailable" }
+                  ] }] },
+                steps: [{ hi: [], dur: 2.5 }] }
+            ] } }
           },
           {
             q: "You look after month-end for two companies. Each has its own year end, materiality and board-pack style. Where should that information live?",
             options: ["In your personal preferences", "In memory, so Claude picks it up", "In one skill that covers both companies", "In a separate Project for each company"],
             answer: 3,
             why: "Facts about one company are Project context. Separate Projects keep each one's instructions, files and memory apart.",
-            fix: { where: "<b>Projects › New project</b>, one for each company, then its <b>Instructions</b>", lines: [{ text: "Kōwhai Ltd · FY27 › Instructions" }, { add: "Year end 31 March. Materiality $50k or 10%." }, { add: "Board pack: numbers first, one page of commentary." }, { text: "Tūī Holdings · FY27 › Instructions" }, { add: "Year end 30 June. Materiality $25k." }, { add: "Board pack: the group template, with segment notes." }] }
+            fix: { where: "<b>Projects › New project</b> for each company, then set its <b>instructions</b>", demo: { type: "seq", items: [
+              { type: "screen", app: "web", title: "Claude · Projects", badge: "1 · New project",
+                pane: { kind: "form", crumb: "Projects › <b>New project</b>", sections: [{ rows: [
+                  { title: "What are you working on?", control: "input", k: "n1", value: "Kōwhai Ltd · FY27 month-end" },
+                  { title: "What are you trying to achieve?", control: "textarea", k: "n2", value: "Month-end close and the board pack for Kōwhai Ltd" },
+                  { title: "", control: "button", k: "mk", label: "Create project", done: "Created" }
+                ] }] },
+                steps: [{ type: "n1" }, { type: "n2" }, { press: "mk", wait: 0.8 }] },
+              { type: "screen", app: "web", title: "Claude · Projects", badge: "2 · Set its instructions",
+                pane: { kind: "form", crumb: "Projects › <b>Kōwhai Ltd · FY27 month-end</b> › Instructions", sections: [{ sub: "Claude follows these in every chat in this Project.", rows: [
+                  { title: "Project instructions", control: "textarea", k: "i1", value: "Year end 31 March. Materiality $50k or 10% of the line. Board pack: numbers first, then one page of commentary." },
+                  { title: "", control: "button", k: "sv", label: "Save instructions", done: "Saved" }
+                ] }] },
+                steps: [{ type: "i1" }, { press: "sv", wait: 0.8 }] },
+              { type: "screen", app: "web", title: "Claude · Projects", badge: "3 · Repeat for the other company",
+                pane: { kind: "form", crumb: "<b>Projects</b>", sections: [{ rows: [
+                  { control: "card", icon: "knowledge", title: "Kōwhai Ltd · FY27 month-end", sub: "Year end 31 March · materiality $50k or 10%", k: "p1", label: "Open" },
+                  { control: "card", icon: "knowledge", title: "Tūī Holdings · FY27 month-end", sub: "Year end 30 June · materiality $25k · group template", k: "p2", label: "Open", rk: "p2r", hidden: true }
+                ] }] },
+                steps: [{ dur: 0.6 }, { show: "p2r", wait: 2 }] }
+            ] } }
           },
           {
             q: "Every month you follow the same nine steps to prepare accrual journals, for every entity you look after. You keep pasting the steps into chats. What should you do?",
             options: ["Turn the steps into a skill", "Copy the steps into each entity's Project instructions", "Ask Claude to remember the steps", "Keep pasting them: it works"],
             answer: 0,
             why: "A procedure you repeat across entities is a skill. Each Project supplies the entity's facts; the skill supplies the method. Memory isn't a reliable place for a procedure.",
-            fix: { where: "A new skill: <b>skills/accrual-journals/SKILL.md</b>, uploaded under <b>Customize › Skills</b>", lines: [{ add: "---" }, { add: "name: accrual-journals" }, { add: "description: Prepares month-end accruals for any entity." }, { add: "  Use when asked for accruals or accrual journals." }, { add: "---" }, { add: "1. Read the entity's Project for its chart and thresholds." }, { add: "2. … the nine steps, written once …" }] }
+            fix: { where: "<b>Customize › Skills › + Create skill › Create with Claude</b>, then paste your steps once", demo: { type: "seq", items: [
+              { type: "screen", app: "web", title: "Claude · Customize", badge: "1 · Create skill",
+                pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "sk", crumb: "Customize › <b>Skills</b>",
+                  sections: [{ rows: [{ title: "Skills", sub: "Instructions Claude loads when a task needs them", control: "select", k: "add", value: "+ Create skill", pick: "Create with Claude", done: "+ Create skill", options: ["Create with Claude", "Write skill instructions", "Upload a skill"] }] },
+                    { title: "Personal skills", rows: [{ title: "flux-commentary", sub: "Variance commentary in house style", control: "toggle", k: "s1", on: true }, { title: "bank-rec-triage", sub: "Explains unmatched bank lines", control: "toggle", k: "s2", on: true }] }] },
+                steps: [{ open: "add", dur: 1.2 }, { press: "add", wait: 0.5 }] },
+              { type: "screen", app: "claude", chatTitle: "Create a skill", badge: "2 · Give Claude the steps",
+                steps: [
+                  { user: "Make a skill for month-end accrual journals. These are the nine steps I paste every month: …" },
+                  { say: "Each entity's chart and thresholds should come from its Project, not the skill. I've written them as step 1, so one skill works for every entity.", card: { title: "accrual-journals", sub: "Skill · SKILL.md and 1 reference", icon: "skills" } }
+                ] },
+              { type: "screen", app: "web", title: "Claude · Customize", badge: "3 · It's in your skills",
+                pane: { kind: "form", navTitle: "Customize", nav: [{ k: "sk", label: "Skills", icon: "skills" }, { k: "conn", label: "Connectors", icon: "db" }, { k: "pl", label: "Plugins", icon: "app" }], navOn: "sk", crumb: "Customize › <b>Skills</b>",
+                  sections: [{ title: "Personal skills", rows: [{ title: "accrual-journals", sub: "Created just now · Prepares month-end accruals for any entity", control: "toggle", k: "s0", on: true, rk: "new", hidden: true }, { title: "flux-commentary", sub: "Variance commentary in house style", control: "toggle", k: "s1", on: true }, { title: "bank-rec-triage", sub: "Explains unmatched bank lines", control: "toggle", k: "s2", on: true }] }] },
+                steps: [{ dur: 0.5 }, { show: "new", wait: 2 }] }
+            ] } }
           },
           {
-            q: "Drafting in your Hamilton site's Project, Claude mentions a supplier pricing detail that you only ever discussed in the Auckland entity's work. What's the most likely cause, and the fix?",
-            options: ["It made it up: retry the answer", "Memory carried across: keep each Project's memory separate from your account memory, and review what's saved", "The connector is leaking data between Projects", "Nothing to fix: that's how memory is meant to work"],
+            q: "Drafting in your Hamilton site's Project, Claude mentions an Auckland supplier's rebate. You only ever discussed it in ordinary chats, outside any Project. What's the most likely cause, and the fix?",
+            options: ["It made it up: retry the answer", "Account memory carried into the Project: turn off account memory for that Project, and delete the saved detail", "The connector is leaking data between Projects", "Nothing to fix: that's how memory is meant to work"],
             answer: 1,
-            why: "Memory can carry between chats unless a Project is set to keep its memory separate. For sensitive work, separate the Projects, follow your organisation's AI policy, and review memory regularly.",
-            fix: { where: "<b>Settings › Your Claude › Memory › Claude's memory › Open</b>, and the Project's memory setting", lines: [{ del: "Auckland: supplier X gets a 4% volume rebate" }, { text: "Hamilton site Project · Memory" }, { add: "Keep this Project's memory separate" }] }
+            why: "A Project uses its own memory plus your account memory from ordinary chats. Turn account memory off for Projects that must stay separate, and review your memory topics regularly.",
+            fix: { where: "The Project's <b>Memory</b> setting, then <b>Settings › Your Claude › Your memory › Manage</b>", demo: { type: "seq", items: [
+              { type: "screen", app: "web", title: "Claude · Projects", badge: "1 · Keep this Project separate",
+                pane: { kind: "form", crumb: "Projects › <b>Hamilton site</b> › Memory", sections: [{ title: "Memory", sub: "Claude remembers what's useful from this Project's chats.", rows: [
+                  { title: "Use account memory", sub: "Also use what Claude remembers from your chats outside Projects", control: "toggle", k: "am", on: true }
+                ] }] },
+                steps: [{ hi: [], dur: 0.8 }, { toggleOff: "am", wait: 1.2 }] },
+              { type: "screen", app: "web", title: "Claude · Settings", badge: "2 · Delete what shouldn't be there",
+                pane: { kind: "form", navTitle: "Settings", nav: [{ k: "g", label: "General", icon: "app" }, { k: "yc", label: "Your Claude", icon: "memory" }, { k: "pv", label: "Privacy", icon: "shield" }], navOn: "yc", crumb: "Settings › Your Claude › <b>Your memory</b>",
+                  sections: [{ title: "Topics", rows: [
+                    { title: "Auckland suppliers", sub: "Supplier X gets a 4% volume rebate on orders over $20k", control: "button", k: "del", label: "Delete", done: "Deleted", rk: "t1" },
+                    { title: "Your role", sub: "Financial controller, reports to the CFO", control: "tag", value: "Keep" },
+                    { title: "Writing style", sub: "Short sentences, NZ English", control: "tag", value: "Keep" }
+                  ] }] },
+                steps: [{ dur: 0.8 }, { press: "del", wait: 0.6 }, { hide: "t1", wait: 1.5 }] }
+            ] } }
           }
         ]
       }

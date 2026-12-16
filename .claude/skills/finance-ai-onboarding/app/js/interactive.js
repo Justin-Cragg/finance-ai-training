@@ -914,7 +914,13 @@
         ${head(d)}
         ${d.oneAtATime ? `<div class="ck__dots rv">${qs.map((_, i) => `<button class="ck__dot" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join("")}</div>` : ""}
         <div class="ck__grid" style="--cols:${d.oneAtATime ? 1 : d.columns || Math.min(qs.length, 3)}">${qs
-          .map((q, i) => `<article class="card ck__q ${d.oneAtATime ? "" : "rv"}" data-q="${i}">
+          .map((q, i) => q.fix && q.fix.demo ? `<article class="card ck__q has-demo ${d.oneAtATime ? "" : "rv"}" data-q="${i}">
+            <div class="ck__main"><p class="ck__n micro">Question ${i + 1}</p>
+            <h3 class="ck__text">${rich(q.q)}</h3>
+            <ol class="ck__opts">${q.options.map((o, j) => `<li><button class="ck__opt" data-o="${j}"><span class="ck__l">${String.fromCharCode(65 + j)}</span><span>${rich(o)}</span></button></li>`).join("")}</ol>
+            <p class="ck__why">${rich(q.why || "")}</p></div>
+            <div class="ck__fix ck__demo"><p class="ck__fixh"><b>${esc(d.fixLabel || "Where to change it")}</b><span>${rich(q.fix.where || "")}</span></p><div class="ck__stage"></div></div>
+          </article>` : `<article class="card ck__q ${d.oneAtATime ? "" : "rv"}" data-q="${i}">
             <p class="ck__n micro">Question ${i + 1}</p>
             <h3 class="ck__text">${rich(q.q)}</h3>
             <ol class="ck__opts">${q.options.map((o, j) => `<li><button class="ck__opt" data-o="${j}"><span class="ck__l">${String.fromCharCode(65 + j)}</span><span>${rich(o)}</span></button></li>`).join("")}</ol>
@@ -929,9 +935,11 @@
     mount(el, d) {
       const qs = d.questions || [];
       const cards = [...el.querySelectorAll(".ck__q")];
+      const demos = [];
       const reveal = (i, picked, animate) => {
         const q = qs[i], c = cards[i];
         c.classList.add("is-revealed");
+        if (q.fix && q.fix.demo && !demos[i]) demos[i] = W.Demos.run(c.querySelector(".ck__stage"), q.fix.demo);
         c.querySelectorAll(".ck__opt").forEach((b) => {
           const j = +b.dataset.o;
           b.classList.toggle("is-right", j === q.answer);
@@ -943,6 +951,7 @@
       const hide = (i) => {
         const c = cards[i];
         c.classList.remove("is-revealed");
+        if (demos[i]) { demos[i].kill(); demos[i] = null; }
         c.querySelectorAll(".ck__opt").forEach((b) => b.classList.remove("is-right", "is-wrong"));
         g.set(c.querySelectorAll(".ck__why, .ck__fix"), { autoAlpha: 0 });
       };
