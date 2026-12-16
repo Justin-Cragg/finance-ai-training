@@ -17,6 +17,20 @@
 .sc-win > i { width: .75em; height: .75em; border-radius: 50%; background: var(--sc-fg3); opacity: .55; }
 .sc-win span { margin-left: .6em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-win em { margin-left: auto; font-style: normal; font-size: .9em; padding: .1em .6em; border-radius: 99px; border: 1px solid var(--sc-line); }
+/* Frames: web app in a browser, mobile app in a phone */
+.sc-win--browser .sc-tab { display: inline-flex; align-items: center; gap: .45em; margin-left: .8em; padding: .25em .9em; border-radius: .55em .55em 0 0; background: var(--sc-bg); color: var(--sc-fg); font-weight: 600; align-self: flex-end; }
+.sc-win--browser .sc-tab .logo { height: 1em; }
+.sc-win--browser .sc-url { flex: 1; margin: 0 .8em; padding: .2em .9em; border-radius: 99px; background: var(--sc-bg3); color: var(--sc-fg2); font-weight: 400; }
+.sc-win--browser .sc-url::before { content: "🔒 "; font-size: .8em; opacity: .6; }
+.sc-win--browser em { margin-left: 0; }
+.sc-f--phone { width: auto; height: 100%; aspect-ratio: 9 / 18.5; margin: 0 auto; border-radius: 2.4em; border: .5em solid #0b0b0b; font-size: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6), 0 0 0 1px var(--line-strong); }
+.sc-win--phone { justify-content: space-between; height: 2.4em; padding: 0 1.3em; background: var(--sc-bg); border-bottom: 0; color: var(--sc-fg); }
+.sc-win--phone b { font-size: .9em; }
+.sc-win--phone .sc-bat { font-size: .7em; letter-spacing: -.05em; }
+.sc-win--phone .sc-notch { width: 5.5em; height: 1.3em; border-radius: 99px; background: #0b0b0b; margin: 0; }
+.sc-win--phone em { position: absolute; top: 3em; right: 1em; z-index: 3; }
+.sc-f--phone .sc-crumb span, .sc-f--phone .sc-crumb i { display: none; }
+.sc-f--phone .sc-comp { margin: 0 .7em .9em; }
 .sc-body { flex: 1; min-height: 0; display: flex; }
 .sc-rail { flex: none; width: 2.9em; padding: .8em 0; display: flex; flex-direction: column; align-items: center; gap: 1em; border-right: 1px solid var(--sc-line); background: var(--sc-bg2); color: var(--sc-fg3); }
 .sc-rail .logo { height: 1.4em; margin-bottom: .4em; }
@@ -24,7 +38,7 @@
 /* chat column */
 .sc-chat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .sc.has-pane .sc-chat { flex: 1.15 1 0; }
-.sc--excel .sc-chat, .sc--browser .sc-chat, .sc--powerpoint .sc-chat { flex: 0 0 36%; border-left: 1px solid var(--sc-line); background: var(--sc-bg); }
+.sc--excel .sc-chat, .sc--browser .sc-chat, .sc--powerpoint .sc-chat, .sc--ide .sc-chat { flex: 0 0 36%; border-left: 1px solid var(--sc-line); background: var(--sc-bg); }
 .sc-crumb { flex: none; display: flex; align-items: center; gap: .5em; padding: .65em 1.1em; font-size: .88em; color: var(--sc-fg3); border-bottom: 1px solid var(--sc-line); white-space: nowrap; overflow: hidden; }
 .sc-crumb b { color: var(--sc-fg); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .sc-msgs { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .7em; padding: .9em 1.1em; }
@@ -75,6 +89,7 @@
 .sc-comp { flex: none; position: relative; margin: 0 1.1em 1em; min-height: 2.7em; display: flex; align-items: center; padding: .5em .5em .5em .9em; border: 1px solid var(--sc-line); border-radius: 1em; background: var(--sc-bg2); }
 .sc-in { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-in:empty { display: none; }
+.sc-in:not(:empty) + .sc-ph0 { display: none !important; }
 .sc-ph0 { flex: 1; color: var(--sc-fg3); white-space: nowrap; overflow: hidden; }
 .sc-send { flex: none; width: 1.8em; height: 1.8em; border-radius: .55em; display: grid; place-items: center; background: #d97757; color: #fff; font-weight: 700; }
 
@@ -93,7 +108,7 @@
 /* panes */
 .sc-pane { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: .55em; padding: .9em 1em; border-left: 1px solid var(--sc-line); background: var(--sc-bg2); overflow: hidden; }
 .sc.pane-wide .sc-pane { flex: 1.35 1 0; }
-.sc--excel .sc-pane, .sc--browser .sc-pane, .sc--powerpoint .sc-pane { border-left: 0; padding: 0; background: var(--sc-bg); }
+.sc--excel .sc-pane, .sc--browser .sc-pane, .sc--powerpoint .sc-pane, .sc--ide .sc-pane { border-left: 0; padding: 0; background: var(--sc-bg); }
 .sc-ph { display: flex; align-items: center; gap: .5em; font-size: 1.02em; }
 .sc-ph .ico { color: var(--sc-ok); }
 .sc-badge { margin-left: auto; font-size: .78em; padding: .1em .55em; border-radius: 99px; border: 1px solid var(--sc-line); color: var(--sc-fg2); white-space: nowrap; }
@@ -295,3 +310,21 @@
   .scd__body { grid-template-columns: 1fr; }
   .scd__screen { height: 520px; }
 }
+
+/* IDE (VS Code-style editor with Claude beside it) */
+.sc--ide { --sc-bg: #1e1e1e; --sc-bg2: #252526; --sc-bg3: #2d2d2d; --sc-fg: #d4d4d4; --sc-fg2: rgba(212,212,212,.7); --sc-fg3: rgba(212,212,212,.45); --sc-line: rgba(255,255,255,.08); }
+[data-theme="light"] .sc--ide { --sc-bg: #1e1e1e; --sc-bg2: #252526; --sc-bg3: #2d2d2d; --sc-fg: #d4d4d4; --sc-fg2: rgba(212,212,212,.7); --sc-fg3: rgba(212,212,212,.45); --sc-line: rgba(255,255,255,.08); }
+.sc-ide { flex: 1; min-height: 0; display: flex; }
+.sc-ide__files { flex: none; width: 10.5em; padding: .6em .4em; display: flex; flex-direction: column; gap: .15em; background: var(--sc-bg2); border-right: 1px solid var(--sc-line); font-size: .9em; }
+.sc-ide__files small { padding: 0 .5em .4em; font-size: .72em; letter-spacing: .08em; color: var(--sc-fg3); }
+.sc-ide__files span { padding: .2em .5em; border-radius: .3em; color: var(--sc-fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-ide__files span.is-on { background: var(--sc-bg3); color: var(--sc-fg); }
+.sc-ide__ed { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sc-ide__tabs { flex: none; display: flex; background: var(--sc-bg2); border-bottom: 1px solid var(--sc-line); font-size: .88em; }
+.sc-ide__tabs span { padding: .45em 1em; background: var(--sc-bg); border-top: 2px solid var(--d-green); color: var(--sc-fg); }
+.sc-ide__code { flex: 1; min-height: 0; overflow: hidden; padding: .5em 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .86em; }
+.sc-ln { display: flex; gap: 1em; padding: 0 .8em; line-height: 1.65; white-space: pre; }
+.sc-ln i { font-style: normal; width: 1.6em; text-align: right; color: var(--sc-fg3); flex: none; }
+.sc-ln code { font-family: inherit; color: var(--sc-fg); overflow: hidden; text-overflow: ellipsis; }
+.sc-ln.is-add { background: rgba(38,137,13,.22); }
+.sc-ln.is-add i { color: #86bc25; }

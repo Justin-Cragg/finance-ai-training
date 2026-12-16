@@ -14,7 +14,7 @@ WORKSHOP.chapter({
       title: "Where Claude lives",
       theme: "dark",
       notes: [
-        "Click a surface to open it: the cards move up and a recreation of that surface plays below. Click it again to close. Under Claude in your apps, pick Excel, PowerPoint or Chrome.",
+        "Click a surface to open it: the cards move up and a recreation of that surface plays below. Claude Code plays in the terminal, then VS Code, then the Code tab of the Claude desktop app (VERIFY the desktop Code layout and the IDE extensions offered). Click it again to close. Under Claude apps the same chat plays in a browser, the desktop app and on a phone, to show it follows you between devices. Under Claude in your apps, pick Excel, PowerPoint or Chrome.",
         "The screens are recreations with Kōwhai sample data, not recordings. Set media on a card to use a real capture.",
         "Spend most time on the apps and Cowork. Claude Code gets its own comparison on the next slide.",
         "VERIFY product names and plan availability before each delivery; they change often."
@@ -26,10 +26,21 @@ WORKSHOP.chapter({
           title: "Claude",
           children: [
             { title: "Claude apps", sub: "Web, desktop and mobile", icon: "app", body: "The everyday way in: chat, Projects, artifacts and connectors, the same on every device.", points: ["Chats for one-off questions", "Projects for standing context", "Artifacts for documents, pages and tools", "Connectors to your other systems"],
-              demo: { type: "screen", app: "claude", crumb: "Kōwhai · FY27", chatTitle: "March AP ageing", steps: [
-                { user: "Summarise March AP ageing for the controller.", files: ["AP_ageing_Mar.xlsx"] },
-                { tool: "Analysed AP_ageing_Mar.xlsx", kind: "code", result: "312 open bills" },
-                { say: "Overdue past 60 days is <strong>$154k across 48 bills</strong>. Two suppliers make up 40% of it.", table: { cols: ["Bucket", "$k", "Bills"], rows: [["Current", "842", "201"], ["31–60 days", "214", "63"], ["61–90 days", "96", "31"], ["90+ days", "58", "17"]] } }
+              demo: { type: "seq", hold: 1.5, items: [
+                { type: "screen", app: "claude", frame: "browser", url: "claude.ai/project/kowhai-fy27", title: "Claude", badge: "Web · any browser", crumb: "Kōwhai · FY27", chatTitle: "March AP ageing", steps: [
+                  { user: "Summarise March AP ageing for the controller.", files: ["AP_ageing_Mar.xlsx"] },
+                  { tool: "Analysed AP_ageing_Mar.xlsx", kind: "code", result: "312 open bills" },
+                  { say: "Overdue past 60 days is <strong>$154k across 48 bills</strong>. Two suppliers make up 40% of it.", table: { cols: ["Bucket", "$k", "Bills"], rows: [["Current", "842", "201"], ["31–60 days", "214", "63"], ["61–90 days", "96", "31"], ["90+ days", "58", "17"]] } }
+                ] },
+                { type: "screen", app: "claude", title: "Claude · desktop app", badge: "Desktop app · Mac and Windows", crumb: "Kōwhai · FY27", chatTitle: "March AP ageing", steps: [
+                  { user: "Turn that into a one-page note for the controller." },
+                  { tool: "Created artifact", kind: "file", sub: "Document" },
+                  { say: "Here's the note. It's the same chat you started in the browser: everything syncs.", card: { title: "AP ageing – March", sub: "Document", icon: "doc" } }
+                ] },
+                { type: "screen", app: "claude", frame: "phone", badge: "Mobile · iOS and Android", crumb: "Kōwhai · FY27", chatTitle: "March AP ageing", steps: [
+                  { user: "Which two suppliers?" },
+                  { say: "<strong>Tūī Freight</strong> ($38k) and <strong>Harbour Packaging</strong> ($24k). Both have disputed invoices." }
+                ] }
               ] },
               children: [
                 { title: "Chat", icon: "llm", body: "A single conversation. Upload files, ask questions, iterate on a draft." },
@@ -88,14 +99,38 @@ WORKSHOP.chapter({
                       { say: "Filled in. I haven't submitted it: check the cost centre, then press Submit." }
                     ] } }
               ] },
-            { title: "Claude Code", sub: "For building software", icon: "flow", body: "A coding agent for developers, in the terminal, IDE and web. Powerful, but built for people who read and change code.", points: ["Reads and edits whole code bases", "Runs commands and tests", "The engine behind many agent builds"],
-              demo: { type: "screen", app: "terminal", title: "claude · bank-recs", steps: [
-                { cmd: "Build a script that matches the bank CSV to the ledger export and lists exceptions" },
-                { tool: "Write match_bank.py", kind: "code" },
-                { tool: "Write test_match_bank.py", kind: "code" },
-                { tool: "Run pytest", kind: "code", result: "6 passed" },
-                { out: "Matched 1,184 of 1,201 lines · 17 exceptions → exceptions.csv" },
-                { say: "Done. The script and its tests are in the repo; exceptions.csv lists the 17 unmatched lines." }
+            { title: "Claude Code", sub: "For building software", icon: "flow", body: "A coding agent for developers. The same agent in three places: the terminal, inside an editor such as VS Code, and the Claude desktop app. Powerful, but built for people who read and change code.", points: ["Reads and edits whole code bases", "Runs commands and tests", "The engine behind many agent builds"],
+              demo: { type: "seq", hold: 1.5, items: [
+                { type: "screen", app: "terminal", title: "Terminal · claude · bank-recs", badge: "Terminal (CLI)", steps: [
+                  { cmd: "Build a script that matches the bank CSV to the ledger export and lists exceptions" },
+                  { tool: "Write match_bank.py", kind: "code" },
+                  { tool: "Run pytest", kind: "code", result: "6 passed" },
+                  { out: "Matched 1,184 of 1,201 lines · 17 exceptions → exceptions.csv" }
+                ] },
+                { type: "screen", app: "ide", title: "match_bank.py — bank-recs — Visual Studio Code", badge: "IDE · VS Code extension",
+                  pane: { kind: "code", files: ["match_bank.py", "test_match_bank.py", "exceptions.csv", "README.md"], tab: "match_bank.py", lines: [
+                    { text: "def match(bank, ledger):" },
+                    { text: "    matched, exceptions = [], []" },
+                    { text: "    for line in bank:" },
+                    { text: "        hit = ledger.find(line.amount, line.date)" },
+                    { k: "a1", add: true, hidden: true, text: "        if not hit:" },
+                    { k: "a2", add: true, hidden: true, text: "            hit = ledger.find(line.amount, line.date, days=3)" },
+                    { text: "        (matched if hit else exceptions).append(line)" },
+                    { text: "    return matched, exceptions" }
+                  ] },
+                  steps: [
+                    { user: "Allow a 3-day window for timing differences." },
+                    { tool: "Edit match_bank.py", kind: "code", sub: "+2 lines", show: ["a1", "a2"] },
+                    { say: "Done: unmatched lines now get a second try within 3 days. Exceptions fell from 17 to 6." }
+                  ] },
+                { type: "screen", app: "claude", title: "Claude · desktop app · Code", badge: "Desktop app · Code tab", crumb: "Code · bank-recs", chatTitle: "Bank matching",
+                  pane: { kind: "progress", title: "Changes", items: [{ k: "p1", text: "match_bank.py: 3-day window" }, { k: "p2", text: "test_match_bank.py: 2 new tests" }, { k: "p3", text: "README.md: how to run it" }] },
+                  steps: [
+                    { user: "Add tests for the 3-day window and update the README." },
+                    { tool: "Write test_match_bank.py", kind: "code", tick: "p1" },
+                    { tool: "Run pytest", kind: "code", result: "8 passed", tick: "p2" },
+                    { say: "Tests pass and the README explains how to run it. Ready for review.", tick: "p3" }
+                  ] }
               ] } }
           ]
         }
@@ -167,7 +202,7 @@ WORKSHOP.chapter({
           title: "A new chat",
           columns: 5,
           children: [
-            { title: "Your preferences", sub: "Always loaded", icon: "user", body: "How you like to work: NZ English, tables over prose, flag assumptions. Set them once under <b>Settings → Your Claude → Instructions</b>.", points: ["Set once, applies to every chat", "About you, not a client"],
+            { title: "Your preferences", sub: "Always loaded", icon: "user", teaser: "How you like to work: NZ English, tables over prose, flag assumptions.", body: "How you like to work: NZ English, tables over prose, flag assumptions. Set them once under <b>Settings → Your Claude → Instructions</b>.", points: ["Set once, applies to every chat", "About you, not a client"],
               demo: WORKSHOP.demoLib.prefs },
             { title: "Memory", sub: "Pulled in when relevant", icon: "memory", body: "What Claude has picked up from past chats: your role, your team, recurring work.", points: ["Saved as you chat, or when you say “remember this”", "You can view, edit and delete it", "Each Project has its own"], demo: WORKSHOP.demoLib.memory },
             { title: "Project", sub: "Instructions always; files as needed", icon: "knowledge", body: "Standing context for one entity, team or workstream: instructions plus files such as the TB, prior packs and policies.", points: ["Instructions load in every chat in the Project", "Large file sets are searched, not loaded whole", "One per entity, team or workstream"], demo: WORKSHOP.demoLib.knowledge },

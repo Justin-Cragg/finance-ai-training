@@ -52,6 +52,12 @@
       return `<div class="sc-ph">${ico("tools")}<b>${esc(p.title || "Tools and connectors")}</b></div>
         <div class="sc-list">${(p.items || []).map((x) => item(x, `${x.logo ? W.logo(x.logo, "logo--sm") : ico(x.icon || "mcp")}<span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}</span><i class="sc-tog ${x.on === false ? "" : "on"}"></i>`, "sc-row")).join("")}</div>`;
     },
+    /* A code editor (the IDE app): { kind: "code", files: ["a.py", …], tab, lines: [{ k, text, add, hidden }] } */
+    code(p) {
+      return `<div class="sc-ide"><div class="sc-ide__files"><small>EXPLORER</small>${(p.files || []).map((f) => `<span class="${f === p.tab ? "is-on" : ""}">${esc(f)}</span>`).join("")}</div>
+        <div class="sc-ide__ed"><div class="sc-ide__tabs"><span>${esc(p.tab || "")}</span></div>
+        <div class="sc-ide__code">${(p.lines || []).map((l, i) => `<div class="sc-ln ${l.add ? "is-add" : ""}" ${l.k ? `data-k="${esc(l.k)}"` : ""} ${l.hidden ? "data-hidden" : ""}><i>${i + 1}</i><code>${esc(l.text || "")}</code></div>`).join("")}</div></div></div>`;
+    },
     folder(p) {
       return `<div class="sc-ph">${ico(p.icon || "skills")}<b>${esc(p.title || "")}</b>${p.badge ? `<span class="sc-badge">${esc(p.badge)}</span>` : ""}</div>
         <div class="sc-tree">${(p.lines || []).map((x) => item(x, `<span style="--d:${x.depth || 0}">${x.dir ? "▸ " : ""}${esc(x.text)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ""}`, "sc-tline")).join("")}</div>`;
@@ -166,6 +172,7 @@
     browser: { title: "Chrome", chat: "side", placeholder: "Ask Claude about this page…" },
     powerpoint: { title: "PowerPoint", chat: "side", placeholder: "Ask Claude to change this deck…" },
     terminal: { title: "Terminal", chat: "main", placeholder: "" },
+    ide: { title: "Visual Studio Code", chat: "side", placeholder: "Ask Claude to edit…" },
     settings: { title: "Claude · Settings", chat: "none" },
     web: { title: "Claude", chat: "none" }
   };
@@ -183,9 +190,17 @@
         ${A.placeholder ? `<div class="sc-comp">${spec.slash ? `<div class="sc-slash" data-hidden>${spec.slash.map((c) => `<div class="sc-sl2" ${c.k ? `data-k="${esc(c.k)}"` : ""}><b>${esc(c.cmd)}</b><span>${esc(c.desc || "")}</span>${c.by ? `<small>${esc(c.by)}</small>` : ""}</div>`).join("")}</div>` : ""}<span class="sc-in"></span><span class="sc-ph0">${esc(spec.placeholder || A.placeholder)}</span><span class="sc-send">↑</span></div>` : ""}
       </div>`;
     const rail = app === "claude" || app === "cowork" || app === "web" ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
-    return `<div class="sc sc--${app} ${pane ? "has-pane" : ""} ${spec.pane && spec.pane.wide ? "pane-wide" : ""}">
-      <div class="sc-win"><i></i><i></i><i></i><span>${esc(spec.title || A.title)}</span>${spec.badge ? `<em class="${spec.badgeStep ? "is-step" : ""}">${esc(spec.badge)}</em>` : ""}</div>
-      <div class="sc-body">${rail}${A.chat === "none" ? pane : A.chat === "side" ? pane + chat : chat + pane}</div>
+    /* frame: "browser" (a browser tab and address bar, for the web app) · "phone" (a mobile app in a phone) · default: a desktop window */
+    const frame = spec.frame || "";
+    const badge = spec.badge ? `<em class="${spec.badgeStep ? "is-step" : ""}">${esc(spec.badge)}</em>` : "";
+    const win = frame === "browser"
+      ? `<div class="sc-win sc-win--browser"><i></i><i></i><i></i><span class="sc-tab">${W.logo("claude")}${esc(spec.title || A.title)}</span><span class="sc-url">${esc(spec.url || "claude.ai")}</span>${badge}</div>`
+      : frame === "phone"
+      ? `<div class="sc-win sc-win--phone"><b>9:41</b><span class="sc-notch"></span>${badge}<b class="sc-bat">▮▮▮ 100%</b></div>`
+      : `<div class="sc-win"><i></i><i></i><i></i><span>${esc(spec.title || A.title)}</span>${badge}</div>`;
+    return `<div class="sc sc--${app} ${frame ? "sc-f--" + esc(frame) : ""} ${pane ? "has-pane" : ""} ${spec.pane && spec.pane.wide ? "pane-wide" : ""}">
+      ${win}
+      <div class="sc-body">${frame === "phone" ? "" : rail}${A.chat === "none" ? pane : A.chat === "side" ? pane + chat : chat + pane}</div>
     </div>`;
   }
 

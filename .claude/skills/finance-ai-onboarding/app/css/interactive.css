@@ -162,7 +162,7 @@
 .lz__tico { position: absolute; top: 20px; left: 22px; color: var(--accent-text); }
 .lz__tico .ico { width: 28px; height: 28px; }
 .lz__tico .logo { height: 30px; }
-.lz__tile b { font-size: 1.3rem; font-weight: 600; letter-spacing: -.01em; }
+.lz__tile > b { font-size: 1.3rem; font-weight: 600; letter-spacing: -.01em; }
 .lz__tile small { font-size: var(--fs-small); color: var(--accent-text); font-weight: 600; letter-spacing: .02em; }
 .lz__tile p { font-size: var(--fs-small); color: var(--fg-2); line-height: 1.5; margin-top: 4px; }
 .lz__zoom { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--fg-3); transition: border-color .4s, color .4s, rotate .4s; }
@@ -175,7 +175,7 @@
 .lz.is-open .lz__tico { position: static; }
 .lz.is-open .lz__tico .ico { width: 22px; height: 22px; }
 .lz.is-open .lz__tico .logo { height: 22px; }
-.lz.is-open .lz__tile b { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lz.is-open .lz__tile > b { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lz.is-open .lz__tile small, .lz.is-open .lz__tile p { display: none; }
 .lz.is-open .lz__zoom { position: static; margin-left: auto; width: 26px; height: 26px; flex: none; }
 .lz.is-open .lz__tile.is-on .lz__zoom { rotate: 90deg; border-color: var(--d-green); color: var(--accent-text); }
