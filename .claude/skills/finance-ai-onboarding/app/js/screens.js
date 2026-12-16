@@ -180,7 +180,7 @@
     const chat = `<div class="sc-chat">
         ${app === "claude" || app === "cowork" ? `<div class="sc-crumb">${spec.crumb ? `<span>${esc(spec.crumb)}</span><i>›</i>` : ""}<b>${esc(spec.chatTitle || "New chat")}</b></div>` : app !== "terminal" ? `<div class="sc-crumb">${W.logo("claude")}<b>Claude</b></div>` : ""}
         <div class="sc-msgs">${steps.map((s, i) => stepHTML(s, i, app)).join("")}</div>
-        ${A.placeholder ? `<div class="sc-comp"><span class="sc-in"></span><span class="sc-ph0">${esc(spec.placeholder || A.placeholder)}</span><span class="sc-send">↑</span></div>` : ""}
+        ${A.placeholder ? `<div class="sc-comp">${spec.slash ? `<div class="sc-slash" data-hidden>${spec.slash.map((c) => `<div class="sc-sl2" ${c.k ? `data-k="${esc(c.k)}"` : ""}><b>${esc(c.cmd)}</b><span>${esc(c.desc || "")}</span>${c.by ? `<small>${esc(c.by)}</small>` : ""}</div>`).join("")}</div>` : ""}<span class="sc-in"></span><span class="sc-ph0">${esc(spec.placeholder || A.placeholder)}</span><span class="sc-send">↑</span></div>` : ""}
       </div>`;
     const rail = app === "claude" || app === "cowork" || app === "web" ? `<div class="sc-rail">${W.logo("claude")}<i>${ico("doc")}</i><i>${ico("knowledge")}</i><i>${ico("app")}</i></div>` : "";
     return `<div class="sc sc--${app} ${pane ? "has-pane" : ""} ${spec.pane && spec.pane.wide ? "pane-wide" : ""}">
@@ -241,7 +241,19 @@
       const st = s.stage || stage;
       if (st !== stage) { stageEnds.push(t); stage = st; t += 0.2; }
       const el = msg(i);
-      if (s.user != null) {
+      if (s.slash != null) {
+        /* The "/" command menu above the message box: types "/", shows the menu, highlights one command */
+        const pop = $(".sc-slash"), d = s.dur || 1.8, o = { n: 0 };
+        tl.set(ph0, { display: "none" }, t);
+        tl.to(o, { n: 1, duration: 0.01, immediateRender: false, onUpdate: () => (comp.textContent = o.n >= 1 ? "/" : "") }, t);
+        if (pop) show(pop, t + 0.1, "flex");
+        if (s.slash) byK(s.slash).forEach((e) => tl.set(e, { attr: { "data-hi": "1" } }, t + 0.7));
+        const o2 = { n: 0 };
+        tl.to(o2, { n: 1, duration: 0.01, immediateRender: false, onUpdate: () => (comp.textContent = o2.n >= 1 ? "" : "/") }, t + d);
+        if (pop) tl.set(pop, { display: "none" }, t + d);
+        tl.set(ph0, { display: "" }, t + d);
+        t += d + 0.1;
+      } else if (s.user != null) {
         const dur = Math.min(1.6, String(s.user).length * 0.028);
         typeComp(s.user, dur);
         t += dur + 0.3;
@@ -309,7 +321,7 @@
         tl.to(fs, { opacity: 1, duration: 0.25, stagger: 0.12, immediateRender: false }, t - 0.2);
         t += fs.length * 0.12;
       }
-      const paneOnly = s.user == null && s.tool == null && s.say == null && s.approve == null && s.divider == null && s.cmd == null && s.out == null;
+      const paneOnly = s.slash == null && s.user == null && s.tool == null && s.say == null && s.approve == null && s.divider == null && s.cmd == null && s.out == null;
       if (paneOnly && !s.type && !s.fill) t += s.dur != null ? s.dur : 0.9;
       if (s.wait) t += s.wait;
     });

@@ -15,9 +15,9 @@ WORKSHOP.chapter({
       title: "What's inside a plugin",
       theme: "dark",
       notes: [
-        "Click a layer to zoom into it; Esc zooms out. Walk them left to right.",
-        "Skills and connectors they already know from day 1. Commands, subagents and hooks are new: the next slides take each in turn.",
-        "VERIFY current plugin capabilities before each delivery."
+        "Click each part to open it. Each one plays twice: first what you see on the plugin's page in Claude, then the part at work in a chat. Click the open card again to close it.",
+        "Skills and connectors they already know from day 1; recap them quickly. Commands, subagents and hooks are new: spend the time there. The next slides take each new part in turn.",
+        "Recreations with Kōwhai sample data, not recordings. VERIFY before each delivery: how the plugin's page lays out its parts, the / command menu, and which parts each surface (Claude apps, Cowork, Claude Code) supports. Hooks and subagents in particular have differed by surface."
       ],
       data: {
         eyebrow: "Anatomy of a plugin",
@@ -25,13 +25,91 @@ WORKSHOP.chapter({
         root: {
           title: "Plugin · month-end close",
           columns: 5,
-          children: [
-            { title: "Skills", sub: "How the work is done", icon: "skills", body: "The procedures: flux commentary, accruals, reconciliation triage.", points: ["Loaded only when relevant", "Same SKILL.md format as day 1", "Client facts still come from each Project"] },
-            { title: "Connectors", sub: "What it can reach", icon: "mcp", body: "MCP servers the skills need: the ERP, the document store, the close tracker.", points: ["Configured once in the plugin", "Each still signs in as its own role"] },
-            { title: "Commands", sub: "Shortcuts people type", icon: "arrow", body: "Slash commands such as /close-pack or /flux that start a task with the right context.", points: ["Easy to remember", "Consistent across the team"] },
-            { title: "Subagents", sub: "Specialists it can call", icon: "team", body: "Focused helpers with their own instructions, such as a reviewer that checks the preparer's work.", points: ["Maker and checker", "Keeps the main task's context clean"] },
-            { title: "Hooks", sub: "Rules that always run", icon: "shield", body: "Automatic checks before or after an action, such as blocking a large journal or logging every ERP call.", points: ["Not left to the model's judgement", "Your control framework, enforced"] }
-          ]
+          children: (function () {
+            const NAV = [{ k: "sk", label: "Skills", icon: "skills" }, { k: "cn", label: "Connectors", icon: "mcp" }, { k: "cm", label: "Commands", icon: "arrow" }, { k: "ag", label: "Agents", icon: "team" }, { k: "hk", label: "Hooks", icon: "shield" }];
+            /* The plugin's own page in Claude, opened on one part */
+            const page = (navOn, section, steps) => ({ type: "screen", app: "web", title: "Claude · Plugins", badge: "1 · What you see",
+              pane: { kind: "form", navTitle: "Month-end close", nav: NAV, navOn: "sk", crumb: "Plugins › <b>Month-end close</b> · Kōwhai finance · v1.2", sections: [section] },
+              steps: [{ nav: navOn, dur: 0.8 }].concat(steps) });
+            const chat = (title, steps, extra) => Object.assign({ type: "screen", app: "claude", badge: "2 · Use it", crumb: "Kōwhai · FY27", chatTitle: title, steps }, extra || {});
+            return [
+              { title: "Skills", sub: "How the work is done", icon: "skills",
+                body: "The procedures the team follows, written down once: how to write flux commentary, prepare accruals or triage reconciliations. Claude loads one only when a task needs it.",
+                facts: [{ label: "When it runs", value: "When your request matches the skill's description" }, { label: "Example", value: "flux-commentary writes variance notes in house style" }, { label: "In the folder", value: "skills/flux-commentary/SKILL.md" }],
+                demo: { type: "seq", items: [
+                  page("sk", { title: "Skills", sub: "Loaded only when a task needs them", rows: [
+                    { title: "flux-commentary", sub: "Variance commentary in house style", control: "toggle", k: "s1", on: true },
+                    { title: "accrual-journals", sub: "Drafts accruals from approved timesheets and POs", control: "toggle", k: "s2", on: true },
+                    { title: "bank-rec-triage", sub: "Explains unmatched bank lines", control: "toggle", k: "s3", on: true },
+                    { title: "board-pack", sub: "Builds the pack in the board template", control: "toggle", k: "s4", on: true }
+                  ] }, [{ hi: "s1", wait: 1 }]),
+                  chat("March flux", [
+                    { user: "Write the March flux commentary for the board pack." },
+                    { tool: "flux-commentary", kind: "skill", sub: "From the Month-end close plugin" },
+                    { say: "Revenue is up <strong>$520k (12%)</strong>, mainly winter range volume. Freight is <strong>$48k over budget</strong>: volume and the fuel surcharge.", table: { cols: ["$k", "Mar", "PY", "Var"], rows: [["Revenue", "4,820", "4,300", "520"], ["Freight", "168", "120", "48"]] } }
+                  ])
+                ] } },
+              { title: "Connectors", sub: "What it can reach", icon: "mcp",
+                body: "The systems the skills need, such as the ERP and the document store. The plugin says which connectors it uses; each person still signs in, so Claude sees only what their own role allows.",
+                facts: [{ label: "When it runs", value: "When a task needs data from, or an action in, another system" }, { label: "Example", value: "Read the trial balance from the ERP" }, { label: "In the folder", value: ".mcp.json lists the servers" }],
+                demo: { type: "seq", items: [
+                  page("cn", { title: "Connectors", sub: "This plugin works with these. Sign in to each.", rows: [
+                    { control: "card", icon: "db", title: "ERP", sub: "Read the TB, bills and POs · draft journals", k: "c1", label: "Connect", done: "Connected" },
+                    { control: "card", logo: "sharepoint", title: "SharePoint", sub: "Close folders and last month's pack", k: "c2", label: "Connect", done: "Connected" }
+                  ] }, [{ press: "c1", dur: 0.6 }, { press: "c2", wait: 0.8 }]),
+                  chat("March TB", [
+                    { user: "Pull the March trial balance and flag accounts that moved more than 10%." },
+                    { tool: "ERP · get_trial_balance", kind: "connector", sub: "Signed in as you", result: "1,240 accounts" },
+                    { say: "Seven accounts moved more than 10%. The biggest are freight, contractor wages and deferred revenue.", list: ["Freight +40%", "Contractor wages +22%", "Deferred revenue −15%"] }
+                  ])
+                ] } },
+              { title: "Commands", sub: "Shortcuts people type", icon: "arrow",
+                body: "Saved starting points. Type / and pick one, and the task starts with the right steps and context every time, whoever runs it.",
+                facts: [{ label: "When it runs", value: "Only when someone types it" }, { label: "Example", value: "/close-pack March builds the whole pack" }, { label: "In the folder", value: "commands/close-pack.md" }],
+                demo: { type: "seq", items: [
+                  page("cm", { title: "Commands", sub: "Type / in a chat to use them", rows: [
+                    { title: "/close-pack", sub: "Build the month-end pack for a period", control: "tag", value: "Command", rk: "m1" },
+                    { title: "/flux", sub: "Flux commentary for a period", control: "tag", value: "Command", rk: "m2" },
+                    { title: "/accruals", sub: "Draft accruals from timesheets and POs", control: "tag", value: "Command", rk: "m3" }
+                  ] }, [{ hi: "m1", wait: 1 }]),
+                  chat("March close", [
+                    { slash: "q1", dur: 2 },
+                    { user: "/close-pack March" },
+                    { tool: "/close-pack", kind: "command", sub: "Runs 4 skills in order", result: "Pack ready" },
+                    { say: "The March pack is ready: TB review, accruals, flux commentary and the board summary.", card: { title: "March close pack.xlsx", sub: "4 tabs", icon: "doc" } }
+                  ], { slash: [{ k: "q1", cmd: "/close-pack", desc: "Build the month-end pack", by: "Month-end close" }, { k: "q2", cmd: "/flux", desc: "Flux commentary for a period", by: "Month-end close" }, { k: "q3", cmd: "/accruals", desc: "Draft accruals", by: "Month-end close" }] })
+                ] } },
+              { title: "Subagents", sub: "Specialists it can call", icon: "team",
+                body: "Helpers with their own instructions and their own working space. The main task hands them a job, such as checking the preparer's work, and gets back only the result. That's maker and checker, built in.",
+                facts: [{ label: "When it runs", value: "When the main task hands work to it" }, { label: "Example", value: "close-reviewer checks the pack before you see it" }, { label: "In the folder", value: "agents/close-reviewer.md" }],
+                demo: { type: "seq", items: [
+                  page("ag", { title: "Agents", sub: "Specialists the plugin can hand work to", rows: [
+                    { title: "close-reviewer", sub: "Checks the pack against the TB and last month. Can read, can't change anything.", control: "tag", value: "Subagent", rk: "a1" },
+                    { title: "data-gatherer", sub: "Collects TBs, bank files and timesheets into the close folder", control: "tag", value: "Subagent", rk: "a2" }
+                  ] }, [{ hi: "a1", wait: 1 }]),
+                  chat("March close", [
+                    { user: "/close-pack March" },
+                    { tool: "/close-pack", kind: "command", sub: "Pack prepared", result: "4 tabs" },
+                    { tool: "close-reviewer", kind: "subagent", sub: "Reviewing with its own instructions", result: "3 findings" },
+                    { say: "The reviewer found three things to fix before you sign off:", list: ["Freight accrual uses February's fuel rate", "Deferred revenue note doesn't match the TB by $4k", "Two journals have no approver"] }
+                  ])
+                ] } },
+              { title: "Hooks", sub: "Rules that always run", icon: "shield",
+                body: "Checks that run automatically before or after an action, every time. They don't rely on Claude's judgement, so they're how your controls are enforced: block a large journal, or log every ERP call.",
+                facts: [{ label: "When it runs", value: "Automatically, at a set point such as before a tool is used" }, { label: "Example", value: "Stop any journal over $50,000" }, { label: "In the folder", value: "hooks/hooks.json" }],
+                demo: { type: "seq", items: [
+                  page("hk", { title: "Hooks", sub: "Run automatically. People can't skip them.", rows: [
+                    { title: "Before create_journal", sub: "Block if the amount is over $50,000", control: "toggle", k: "h1", on: true },
+                    { title: "After any ERP call", sub: "Write the call to close-audit.csv", control: "toggle", k: "h2", on: true }
+                  ] }, [{ hi: "h1", wait: 0.8 }, { hi: "h2", wait: 0.8 }]),
+                  chat("Freight accrual", [
+                    { user: "Post the freight accrual for March: $82,000." },
+                    { tool: "Before create_journal: over $50,000", kind: "hook", sub: "Blocked", result: "Not posted" },
+                    { say: "The control hook stopped this: journals over $50,000 need the controller. I've saved it as a draft (JE-1044) and added it to the approvals list." }
+                  ])
+                ] } }
+            ];
+          })()
         }
       }
     },
