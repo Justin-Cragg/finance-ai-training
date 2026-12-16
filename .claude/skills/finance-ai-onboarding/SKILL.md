@@ -27,7 +27,7 @@ A two-day, in-person programme in the Deloitte workshop style. It is built on th
 | 04-mcp | MCP servers and connectors | 75 min | W3 Connect and query |
 | 05-skills | Skills (ends day 1) | 115 min | W4 Write your own skill |
 | 06-plugins | Plugins: commands, subagents and hooks (starts day 2) | 60 min | |
-| 07-automation | Scheduled tasks and automation | 80 min | W5 Package, schedule and guard |
+| 07-automation | Scheduled tasks: the Scheduled page, setting up by chat or manually, cloud or your computer, approvals, fresh-start prompts | 80 min | W5 Package, schedule and guard |
 | 08-admin | Administering Claude: roles, admin console, Team or Enterprise, rollout, policy exercise (`chapters.admin`) | 50 min | Policy tabletop (15 min) |
 | 08-microsoft | Microsoft 365 Copilot and Copilot Studio (off by default: Claude-only for now) | 60 min | recorded build-along |
 | 09-design | Design, test and control | 3 hours | W6 Capstone |
