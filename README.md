@@ -4,7 +4,7 @@ Deloitte-branded interactive browser decks for the Finance AI programme, package
 
 ## Building with AI in finance (onboarding)
 
-A two-day, in-person programme that takes audit and BA staff from how models work to a working, tested finance agent, without coding. It lives at [.claude/skills/ai-training-claude-workshop](.claude/skills/ai-training-claude-workshop/SKILL.md).
+A two-day, in-person programme that takes finance and operations people from how models work to a working, tested finance agent, without coding. It lives at [.claude/skills/ai-training-claude-workshop](.claude/skills/ai-training-claude-workshop/SKILL.md).
 
 | | Module | Workshop |
 |---|---|---|

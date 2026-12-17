@@ -2,7 +2,7 @@
 
 This repo holds Deloitte-branded interactive browser decks for the Finance AI programme, packaged as Claude skills under `.claude/skills/`:
 
-- **`ai-training-claude-workshop/`** is the two-day "Building with AI in finance" training for audit and BA staff joining the programme, with client variants (NetSuite module, off by default). The deck is in `app/`. Read its `SKILL.md` for run, tailor and edit instructions, and `references/content-schema.md` for every layout's fields.
+- **`ai-training-claude-workshop/`** is the two-day "Building with AI in finance" training for finance and operations people, internal or client, with client variants (NetSuite module, off by default). The deck is in `app/`. Read its `SKILL.md` for run, tailor and edit instructions, and `references/content-schema.md` for every layout's fields.
 - **`deloitte-workshop/`** is the same engine and design system as a reusable kit for workshops on other topics: `template/` (engine plus a layout gallery), `scripts/new-workshop.ps1|.sh` to scaffold, `scripts/screenshot.mjs` to verify.
 
 Engine fixes that should reach future workshops belong in `deloitte-workshop/template/`. The two copies are independent, so copy engine changes (`js/`, `css/`) across by hand. Right now they are identical apart from `content/`, `config.js` and `index.html`.
