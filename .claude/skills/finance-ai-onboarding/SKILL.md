@@ -1,6 +1,6 @@
 ---
 name: finance-ai-onboarding
-description: Run, present, tailor or edit the two-day "Building with AI in finance" onboarding deck for Deloitte audit and BA staff joining the Finance AI programme, and its client variants (for example a NetSuite client). Covers Claude in depth (Projects, artifacts, MCP, skills, plugins, scheduled tasks, hooks, subagents), Microsoft 365 Copilot and Copilot Studio, agent design and controls, and the next wave of always-on agents, with six hands-on workshops. Use when asked to launch or present this training, switch modules on or off for a group, prepare a client delivery, add or change slides, set the demo recordings, or screenshot it. For a new workshop on a different topic, use the deloitte-workshop skill.
+description: Run, present, tailor or edit the two-day "Building with AI in finance" onboarding deck for finance and operations people, delivered internally or to clients (for example a NetSuite client). Covers Claude in depth (Projects, artifacts, MCP, skills, plugins, subagents, hooks, scheduled tasks, administering Claude), agent design and controls, and the next wave of always-on agents, with hands-on workshops; an optional Microsoft Copilot module can be switched on. Use when asked to launch or present this training, switch modules on or off for a group, prepare a client delivery, add or change slides, set the demo recordings, or screenshot it. For a new workshop on a different topic, use the deloitte-workshop skill.
 ---
 
 # Finance AI onboarding deck
