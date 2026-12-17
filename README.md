@@ -4,7 +4,7 @@ Deloitte-branded interactive browser decks for the Finance AI programme, package
 
 ## Building with AI in finance (onboarding)
 
-A two-day, in-person programme that takes audit and BA staff from how models work to a working, tested finance agent, without coding. It lives at [.claude/skills/finance-ai-onboarding](.claude/skills/finance-ai-onboarding/SKILL.md).
+A two-day, in-person programme that takes audit and BA staff from how models work to a working, tested finance agent, without coding. It lives at [.claude/skills/ai-training-claude-workshop](.claude/skills/ai-training-claude-workshop/SKILL.md).
 
 | | Module | Workshop |
 |---|---|---|
@@ -15,12 +15,12 @@ A two-day, in-person programme that takes audit and BA staff from how models wor
 ### Run
 
 ```powershell
-.\.claude\skills\finance-ai-onboarding\scripts\launch.ps1            # local server + app window
-.\.claude\skills\finance-ai-onboarding\scripts\launch.ps1 -Kiosk     # fullscreen
-.\.claude\skills\finance-ai-onboarding\scripts\launch.ps1 -Stop      # stop server
+.\.claude\skills\ai-training-claude-workshop\scripts\launch.ps1            # local server + app window
+.\.claude\skills\ai-training-claude-workshop\scripts\launch.ps1 -Kiosk     # fullscreen
+.\.claude\skills\ai-training-claude-workshop\scripts\launch.ps1 -Stop      # stop server
 ```
 
-You can also open `.claude/skills/finance-ai-onboarding/app/index.html` directly. The deck scales to any screen size.
+You can also open `.claude/skills/ai-training-claude-workshop/app/index.html` directly. The deck scales to any screen size.
 
 **Controls:** → / Space / clicker next · ← back · 1–9 module · O overview · N notes · F fullscreen · L light/dark/mixed · B black screen · ? help · T / R timer on exercise slides · click steps, bars, messages and layers for detail, Esc to close.
 

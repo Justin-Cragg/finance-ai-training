@@ -1,6 +1,6 @@
 ---
 name: deloitte-workshop
-description: Build a new Deloitte-branded interactive workshop deck on any topic, using the same engine, design system and animations as the CFO AI workshop. It's a browser-based, offline-capable slide deck with cinematic transitions, build steps, speaker notes, an interactive concept "explorer", animated process diagrams, comparison grids, stats, timelines, demo videos and more. Use when asked to create, scaffold, draft or storyboard a workshop, briefing, masterclass, client session or presentation in the Deloitte workshop style; to turn notes or a brief into a workshop deck; to add or change slides, layouts or chapters in a deck made from this template; or to run, present or screenshot one. For the Finance AI onboarding training itself, use the finance-ai-onboarding skill.
+description: Build a new Deloitte-branded interactive workshop deck on any topic, using the same engine, design system and animations as the CFO AI workshop. It's a browser-based, offline-capable slide deck with cinematic transitions, build steps, speaker notes, an interactive concept "explorer", animated process diagrams, comparison grids, stats, timelines, demo videos and more. Use when asked to create, scaffold, draft or storyboard a workshop, briefing, masterclass, client session or presentation in the Deloitte workshop style; to turn notes or a brief into a workshop deck; to add or change slides, layouts or chapters in a deck made from this template; or to run, present or screenshot one. For the Finance AI onboarding training itself, use the ai-training-claude-workshop skill.
 ---
 
 # Deloitte workshop kit
@@ -103,7 +103,7 @@ Then tell the user:
 - the presenter controls: **→ / Space / clicker** next, **←** back, **1–9** chapter, **O** overview, **N** notes, **F** fullscreen, **L** colour mode, **B** black screen, **T** diagram tags, **?** help;
 - any placeholders still to fill, such as video links, photos and VERIFY items.
 
-Offer to package the finished workshop as its own project skill, the way `finance-ai-onboarding` is, if it will be presented and edited repeatedly.
+Offer to package the finished workshop as its own project skill, the way `ai-training-claude-workshop` is, if it will be presented and edited repeatedly.
 
 ## Editing an existing workshop
 
