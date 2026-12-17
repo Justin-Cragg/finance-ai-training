@@ -147,7 +147,7 @@ WORKSHOP.chapter({
           "│   └── reviewer.md",
           "│",
           "└── hooks/hooks.json",
-          "      block journals over $10k; log ERP writes"
+          "      block journals over $50k; log ERP writes"
         ],
         callouts: [
           { lines: [2, 3], title: "The manifest", body: "Name, version and owner. This is what makes it a controlled template rather than a loose collection of files." },
@@ -183,21 +183,90 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
+      layout: "layerZoom",
       title: "Subagents",
-      theme: "light",
-      notes: "Subagents map neatly onto segregation of duties. The reviewer has different instructions and sees only the output, not the preparer's reasoning, so it checks with fresh eyes.",
+      theme: "dark",
+      notes: [
+        "Click each subagent. Each plays twice: first its file, with each setting lit up in turn, then calling it in Cowork. Click the open card again to close it.",
+        "The file is the whole subagent: a short header that sets what it may touch, then its brief in plain English. Point at three settings. tools is an allow-list: anything not listed, it can't use. disallowedTools removes things, so the reviewer can read the ERP but never post a journal. skills preloads the team's procedures. model picks a faster, cheaper model for simple gathering work.",
+        "Three ways to call one: Claude hands work over when the description matches (reviewer); you name it with @ (gatherer); or you ask for several side by side (site variance). Each runs in its own context and only its result comes back to the main chat.",
+        "Subagents run in Cowork and Claude Code; in a normal chat a plugin's agents show greyed out. Recreations with Kōwhai sample data. VERIFY before each delivery: the frontmatter fields (name, description, tools, disallowedTools, skills, model), the @agent-plugin:name syntax and how Cowork shows a running subagent."
+      ],
       data: {
-        eyebrow: "Subagents · what they are",
+        eyebrow: "Subagents · what they look like",
         heading: "Specialists with <em>their own brief</em>.",
-        columns: 3,
-        build: true,
-        cards: [
-          { icon: "llm", title: "Lead agent", meta: "Coordinates", body: "Takes the request, splits the work and assembles the result." },
-          { icon: "doc", title: "Preparer", meta: "Does the work", body: "Drafts the reconciliation with its own focused instructions." },
-          { icon: "shield", title: "Reviewer", meta: "Checks the work", body: "Re-performs key checks with fresh context and raises points." }
-        ],
-        takeaway: "Separate instructions, separate context: <strong>segregation of duties for agents</strong>."
+        hint: "Click a subagent to see its file, then calling it",
+        root: {
+          title: "Month-end close · agents/",
+          columns: 3,
+          children: (function () {
+            const file = (name, lines, hiSteps) => ({ type: "screen", app: "web", title: "Claude · Customize", badge: "1 · The file", noRail: true,
+              pane: { kind: "file", wide: true, title: name + ".md", path: "Plugins › Month-end close › Agents", lines: lines },
+              steps: [{ hi: [], dur: 0.6 }].concat(hiSteps.map((k) => ({ hi: k, dur: 1.6 }))).concat([{ hi: [], dur: 0.6 }]) });
+            const run = (title, steps) => ({ type: "screen", app: "cowork", badge: "2 · Call it", crumb: "Kōwhai · FY27", chatTitle: title, steps: steps });
+            const L = (k, text) => ({ k: k, text: text });
+            return [
+              { title: "close-reviewer", sub: "Checks, can't change", icon: "shield",
+                body: "An independent checker. It can read the pack and the ERP, but its file takes away every tool that changes anything, so it can only raise points. Claude calls it on its own when the pack is built, because its description says when to use it.",
+                facts: [{ label: "Can use", value: "Read the pack and the ERP's TB and journals" }, { label: "Can't use", value: "Editing, or posting journals (disallowedTools)" }, { label: "Called", value: "Automatically, when the description matches" }],
+                demo: { type: "seq", items: [
+                  file("close-reviewer", [
+                    L("hd", "---"), L("nm", "name: close-reviewer"),
+                    L("ds", "description: Independent reviewer for the month-end pack."), L("ds", "  Use after the pack is built, before sign-off."),
+                    L("tl", "tools: Read, Grep, mcp__erp__get_tb, mcp__erp__search_journals"),
+                    L("dt", "disallowedTools: Write, Edit, mcp__erp__create_journal"),
+                    L("sk", "skills:"), L("sk", "  - flux-commentary"),
+                    L("md", "model: opus"), L("hd", "---"),
+                    L("br", "You are the reviewer, not the preparer. Re-perform the TB"), L("br", "tie-out, check every accrual against last month and list"), L("br", "findings. Never change the pack.")
+                  ], ["nm", "ds", "tl", "dt", "sk", "md", "br"]),
+                  run("March close", [
+                    { user: "/month-end-close:close-pack March" },
+                    { tool: "/close-pack", kind: "command", sub: "Pack prepared", result: "4 tabs" },
+                    { tool: "close-reviewer · Check the March pack", kind: "subagent", sub: "Handed over automatically: the description matched", result: "3 findings", dur: 1.6 },
+                    { say: "The reviewer raised three points. It flagged them without changing anything:", list: ["Freight accrual uses February's fuel rate", "Deferred revenue note is $4k off the TB", "Two journals have no approver"] }
+                  ])
+                ] } },
+              { title: "data-gatherer", sub: "Fetches, doesn't analyse", icon: "db",
+                body: "A runner for the dull part of the close. It may write files and use SharePoint, but nothing else. Its file picks a faster, cheaper model because gathering doesn't need deep reasoning. You call it by name with @.",
+                facts: [{ label: "Can use", value: "Every SharePoint tool (mcp__sharepoint__*) plus the TB export" }, { label: "Model", value: "haiku: quick and cheap for simple work" }, { label: "Called", value: "By name: @agent-month-end-close:data-gatherer" }],
+                demo: { type: "seq", items: [
+                  file("data-gatherer", [
+                    L("hd", "---"), L("nm", "name: data-gatherer"),
+                    L("ds", "description: Collects the month's TBs, bank files and"), L("ds", "  timesheets into the close folder. Use at the start of a close."),
+                    L("tl", "tools: Read, Write, mcp__sharepoint__*, mcp__erp__export_tb"),
+                    L("md", "model: haiku"), L("hd", "---"),
+                    L("br", "Save each file as entity-period-type in the close folder."), L("br", "Don't analyse anything. Finish with a list of what's missing.")
+                  ], ["nm", "ds", "tl", "md", "br"]),
+                  run("March close", [
+                    { user: "@agent-month-end-close:data-gatherer get March files for Kōwhai and Tūī" },
+                    { tool: "data-gatherer · Collect March files", kind: "subagent", sub: "Called by name", result: "9 files · 1 missing", dur: 1.6 },
+                    { say: "Nine files are in <b>Close › 2027-03</b>. One is missing: Tūī's ANZ bank statement. Shall I ask the AP team for it?" }
+                  ])
+                ] } },
+              { title: "site-variance", sub: "One per site, side by side", icon: "flow",
+                body: "One brief, run several times at once. Each copy looks at one site in its own context and returns only a short table, so the main chat stays clean. Its file preloads the stock-variance skill so every site is checked the same way.",
+                facts: [{ label: "Skills", value: "stock-variance-rules, loaded before it starts" }, { label: "Can use", value: "Read stock movements only" }, { label: "Called", value: "Ask for several at once: one per site" }],
+                demo: { type: "seq", items: [
+                  file("site-variance", [
+                    L("hd", "---"), L("nm", "name: site-variance"),
+                    L("ds", "description: Explains the stock variance for one site."), L("ds", "  Use one per site, side by side."),
+                    L("tl", "tools: Read, mcp__erp__stock_movements"),
+                    L("sk", "skills:"), L("sk", "  - stock-variance-rules"),
+                    L("md", "model: sonnet"), L("hd", "---"),
+                    L("br", "You get one site. Return the five biggest drivers in a table."), L("br", "Nothing else.")
+                  ], ["nm", "ds", "tl", "sk", "md", "br"]),
+                  run("March stock variance", [
+                    { user: "Use the site-variance agent for each of our three sites, side by side." },
+                    { tool: "site-variance · Auckland", kind: "subagent", sub: "Own context", result: "−$38k", dur: 0.5 },
+                    { tool: "site-variance · Hamilton", kind: "subagent", sub: "Own context", result: "+$6k", dur: 0.5 },
+                    { tool: "site-variance · Tauranga", kind: "subagent", sub: "Own context", result: "−$11k", dur: 1.2 },
+                    { say: "Net variance −$43k. Auckland drives most of it:", table: { cols: ["Site", "Variance", "Main driver"], rows: [["Auckland", "−$38k", "Write-off not posted"], ["Tauranga", "−$11k", "Count timing"], ["Hamilton", "+$6k", "Returns"]] } }
+                  ])
+                ] } }
+            ];
+          })()
+        },
+        takeaway: "Separate instructions, separate tools, separate context: <strong>segregation of duties for agents</strong>."
       }
     },
     {
@@ -218,24 +287,96 @@ WORKSHOP.chapter({
       }
     },
     {
-      layout: "cards",
+      layout: "layerZoom",
       title: "Hooks",
-      theme: "light",
+      theme: "dark",
       notes: [
-        "A hook is a small rule attached to a moment: before a tool is used, after it's used, when a task finishes. It runs as code every time.",
-        "The finance framing: instructions are policy, hooks are controls. A Project instruction says 'don't post journals over $10k without approval'; a hook makes it impossible.",
-        "Next slide shows one in action. VERIFY the hook events available on each surface."
+        "Click each hook. Each plays three screens: the plugin's hooks.json with that hook lit up, the small script it runs, then what happens in Cowork. Click the open card again to close it.",
+        "Read hooks.json as a control matrix in three columns: WHEN (the event: PreToolUse is before a tool runs, PostToolUse is after, SessionStart is when a task begins), WHICH ACTION (the matcher: one ERP tool, or every ERP tool with .*), and WHAT RUNS (the command).",
+        "The script is the control itself. For the journal limit, exit code 2 means block, and whatever it prints is told to Claude as the reason. Exit 0 lets the action go ahead. Participants won't write these: W5 uses fill-in templates, and IT or the plugin owner looks after the scripts.",
+        "The finance framing: instructions are policy, hooks are controls. A Project instruction says don't post journals over $50k without approval; a hook makes it impossible.",
+        "Hooks run in Cowork and Claude Code; in a normal chat a plugin's hooks show greyed out. Recreations with Kōwhai sample data. VERIFY before each delivery: hooks.json format, event names, ${CLAUDE_PLUGIN_ROOT}, exit code 2 blocking, and SessionStart output being added as context."
       ],
       data: {
-        eyebrow: "Hooks · what they are",
+        eyebrow: "Hooks · what they look like",
         heading: "Instructions are policy. <em>Hooks are controls.</em>",
-        columns: 3,
-        build: true,
-        cards: [
-          { icon: "shield", title: "What it is", meta: "A rule on a moment", body: "A small check that runs automatically before or after an action, or when a task ends. The model can't skip it." },
-          { icon: "db", title: "In finance and ops", meta: "Examples", body: "Block journals over $10k without an approver; log every ERP write; stop any email leaving to an outside address; check a file is saved to the right client folder." },
-          { icon: "check", title: "Use it when", meta: "It must always happen", body: "Getting it wrong once is a real problem: approvals, audit trail, data leaving the business. Otherwise an instruction is simpler." }
-        ],
+        hint: "Click a hook to see its settings, its script, then it running",
+        root: {
+          title: "Month-end close · hooks/hooks.json",
+          columns: 3,
+          children: (function () {
+            const L = (k, text) => ({ k: k, text: text });
+            const JSON_LINES = [
+              L("", "{"), L("", '  "hooks": {'),
+              L("pe", '    "PreToolUse": ['), L("pm", '      { "matcher": "mcp__erp__create_journal",'), L("pc", '        "hooks": [{ "type": "command",'), L("pc", '          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/journal-limit.sh" }] }'), L("", "    ],"),
+              L("oe", '    "PostToolUse": ['), L("om", '      { "matcher": "mcp__erp__.*",'), L("oc", '        "hooks": [{ "type": "command",'), L("oc", '          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/log-erp.sh" }] }'), L("", "    ],"),
+              L("se", '    "SessionStart": ['), L("sc", '      { "hooks": [{ "type": "command",'), L("sc", '          "command": "${CLAUDE_PLUGIN_ROOT}/hooks/close-calendar.sh" }] }'), L("", "    ]"),
+              L("", "  }"), L("", "}")
+            ];
+            const file = (badge, title, lines, hiSteps) => ({ type: "screen", app: "web", title: "Claude · Customize", badge: badge, noRail: true,
+              pane: { kind: "file", wide: true, title: title, path: "Plugins › Month-end close › Hooks", lines: lines },
+              steps: [{ hi: [], dur: 0.6 }].concat(hiSteps.map((k) => ({ hi: k, dur: 1.6 }))) });
+            const json = (keys) => file("1 · When it runs", "hooks.json", JSON_LINES, keys);
+            const run = (title, steps) => ({ type: "screen", app: "cowork", badge: "3 · In Cowork", crumb: "Kōwhai · FY27", chatTitle: title, steps: steps });
+            return [
+              { title: "Journal limit", sub: "Before: can block", icon: "shield",
+                body: "Runs <b>before</b> Claude uses the ERP's create_journal tool. The script reads the amount; over $50,000 it exits with code 2, which blocks the call and tells Claude why. No instruction or clever prompt gets past it.",
+                facts: [{ label: "When", value: "PreToolUse: before the tool runs" }, { label: "Which action", value: "mcp__erp__create_journal only" }, { label: "Result", value: "Exit 2 blocks it; exit 0 lets it through" }],
+                demo: { type: "seq", items: [
+                  json(["pe", "pm", "pc"]),
+                  file("2 · The script", "journal-limit.sh", [
+                    L("a", "#!/bin/bash"), L("a", "# Runs before every create_journal call"),
+                    L("b", "amount=$(jq '.tool_input.amount')"),
+                    L("c", 'if [ "$amount" -gt 50000 ]; then'),
+                    L("d", "  echo \"Journals over $50,000 need the controller's approval.\" >&2"),
+                    L("e", "  exit 2    # 2 = block, and tell Claude why"), L("c", "fi"),
+                    L("f", "exit 0      # anything else goes ahead")
+                  ], ["b", "c", "d", "e", "f"]),
+                  run("Freight accrual", [
+                    { user: "Post the freight accrual for March: $62,400." },
+                    { tool: "journal-limit.sh · before create_journal", kind: "hook", sub: "Blocked", result: "Journals over $50,000 need the controller's approval.", dur: 1.4 },
+                    { say: "The journal limit stopped this. I've saved it as draft <b>JE-1044</b> and added it to the controller's approvals list." }
+                  ])
+                ] } },
+              { title: "ERP audit log", sub: "After: records", icon: "db",
+                body: "Runs <b>after</b> any ERP tool. The matcher ends in .* so it catches every ERP tool, today's and any added later. The script appends who, what and the result to the close audit file.",
+                facts: [{ label: "When", value: "PostToolUse: after the tool has run" }, { label: "Which action", value: "mcp__erp__.* : every ERP tool" }, { label: "Result", value: "A row in close-audit.csv, every time" }],
+                demo: { type: "seq", items: [
+                  json(["oe", "om", "oc"]),
+                  file("2 · The script", "log-erp.sh", [
+                    L("a", "#!/bin/bash"), L("a", "# Runs after every ERP tool"),
+                    L("b", "call=$(cat)    # what Claude just did, as JSON"),
+                    L("c", "tool=$(echo \"$call\" | jq -r '.tool_name')"),
+                    L("c", "result=$(echo \"$call\" | jq -c '.tool_response')"),
+                    L("d", 'echo "$(date -Iseconds),$USER,$tool,$result" \\'), L("d", "  >> \"$CLOSE_FOLDER/close-audit.csv\"")
+                  ], ["b", "c", "d"]),
+                  run("Payroll accrual", [
+                    { user: "Post the March payroll accrual: $18,900." },
+                    { tool: "create_journal", kind: "connector", sub: "ERP", result: "JE-1045 posted" },
+                    { tool: "log-erp.sh · after create_journal", kind: "hook", sub: "Logged", result: "close-audit.csv · row 214", dur: 1.1 },
+                    { say: "Posted as <b>JE-1045</b>, and recorded in the close audit log." }
+                  ])
+                ] } },
+              { title: "Close calendar", sub: "At the start: adds context", icon: "flow",
+                body: "Runs when a Cowork task <b>starts</b>. Whatever the script prints is added to the start of the task, so Claude always knows which close day it is and what's due, without anyone typing it.",
+                facts: [{ label: "When", value: "SessionStart: as a task begins" }, { label: "Which action", value: "None needed: it runs once per task" }, { label: "Result", value: "Today's close status, added for Claude to read" }],
+                demo: { type: "seq", items: [
+                  json(["se", "sc"]),
+                  file("2 · The script", "close-calendar.sh", [
+                    L("a", "#!/bin/bash"), L("a", "# Runs when a task starts. What it prints, Claude reads."),
+                    L("b", "day=$(close-day today)    # e.g. 3"),
+                    L("c", 'echo "Close day $day of 5."'),
+                    L("c", 'echo "Due today: $(close-tasks due today)"')
+                  ], ["b", "c"]),
+                  run("New task", [
+                    { tool: "close-calendar.sh · task started", kind: "hook", sub: "Added to the task", result: "Close day 3 of 5. Due today: bank recs, contractor accruals.", dur: 1.4 },
+                    { user: "What should I do first?" },
+                    { say: "It's day 3 of the close. Bank recs and contractor accruals are due today: start with the bank recs, since the accruals need the cleared bank lines." }
+                  ])
+                ] } }
+            ];
+          })()
+        },
         takeaway: "If you'd put it in your <strong>control matrix</strong>, it's a hook."
       }
     },
@@ -259,12 +400,12 @@ WORKSHOP.chapter({
           { id: "erp", label: "ERP", sub: "Ledger", icon: "db" }
         ],
         messages: [
-          { from: "you", to: "claude", label: "Post the freight accrual", detail: { title: "The request", body: "Post a $48,200 freight accrual for March." } },
-          { from: "claude", to: "hook", label: "About to call create_journal($48,200)", detail: { title: "Before the action", body: "Every time Claude is about to use a tool, the before-action hook runs first and sees exactly what it's about to do.", raw: "event: PreToolUse\ntool: erp.create_journal\namount: 48200" } },
-          { from: "hook", to: "claude", label: "Blocked: over $10k needs approval", detail: { title: "The hook decides", body: "The rule is simple and fixed: journals over $10,000 need a named approver. The hook blocks the call and says why.", risk: "This runs as code, not as an instruction the model might ignore." } },
+          { from: "you", to: "claude", label: "Post the freight accrual", detail: { title: "The request", body: "Post a $62,400 freight accrual for March." } },
+          { from: "claude", to: "hook", label: "About to call create_journal($62,400)", detail: { title: "Before the action", body: "Every time Claude is about to use a tool, the before-action hook runs first and sees exactly what it's about to do.", raw: "event: PreToolUse\ntool: erp.create_journal\namount: 62400" } },
+          { from: "hook", to: "claude", label: "Blocked: over $50k needs approval", detail: { title: "The hook decides", body: "The rule is simple and fixed: journals over $50,000 need a named approver. The hook blocks the call and says why.", risk: "This runs as code, not as an instruction the model might ignore." } },
           { from: "claude", to: "you", label: "Needs approval. Request it?", detail: { title: "Back to a person", body: "Claude explains the block and offers to route the journal for approval." } },
           { from: "you", to: "claude", label: "Approved by F. Ngata", detail: { title: "Approval recorded", body: "The approver is named; the hook now lets the call through." } },
-          { from: "claude", to: "erp", label: "create_journal($48,200)", detail: { title: "The action", body: "The journal is created with the approval reference attached." } },
+          { from: "claude", to: "erp", label: "create_journal($62,400)", detail: { title: "The action", body: "The journal is created with the approval reference attached." } },
           { from: "claude", to: "hook", label: "Done: log it", detail: { title: "After the action", body: "The after-action hook writes the call, the amount, the approver and the result to the audit log.", raw: "event: PostToolUse\ntool: erp.create_journal\nresult: JE-3044\napprover: F. Ngata" } }
         ]
       }
@@ -284,7 +425,7 @@ WORKSHOP.chapter({
           { num: "2", icon: "mcp", title: "Connectors", body: "ERP (read, draft journals) and SharePoint (close folder)." },
           { num: "2", icon: "arrow", title: "Commands", body: "/close-status for the tracker; /flux for commentary." },
           { num: "1", icon: "team", title: "Subagents", body: "A reviewer that re-checks the flux and tie-outs with fresh eyes." },
-          { num: "2", icon: "shield", title: "Hooks", body: "Block journals over $10k without approval; log every ERP write." }
+          { num: "2", icon: "shield", title: "Hooks", body: "Block journals over $50k without approval; log every ERP write." }
         ],
         takeaway: "Install once, and <strong>the whole team works the same way</strong>."
       }
